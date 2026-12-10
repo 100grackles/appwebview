@@ -403,7 +403,13 @@ button.rh-r{padding:2px 0;border-radius:6px}
 .bc{background:linear-gradient(var(--ui-background-muted),var(--ui-background-muted)) 10px 100%/calc(100% - 20px) 1px no-repeat}
 .bc:last-child{background:none}
 .bc-btn{display:flex;align-items:center;width:100%;min-height:70px;text-align:left;border-radius:14px}
-.bc-wrap{flex-direction:column;align-items:stretch;gap:5px;padding-bottom:15px}
+/* Birdathon module: centered trophy, serif title, description and a full-width Learn More button */
+.bd-mod{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;padding:15px 20px 20px;text-align:center}
+.bd-mod .bc-ph.trophy{width:60px;height:60px}
+.bd-txt{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;color:var(--ui-foreground)}
+.bd-txt h2{margin:0;width:310px;font-family:var(--font-serif);font-weight:600;font-size:23px;line-height:29px;letter-spacing:-.345px}
+.bd-txt p{margin:0;width:296px;font-size:16px;line-height:22px;letter-spacing:.16px}
+.bd-mod .pbtn{width:100%}
 .bc-ph{flex:none;position:relative;width:60px;height:60px;border-radius:12px;overflow:hidden;background:#fff;object-fit:cover}
 .bc-ph.none{background:var(--ui-background-muted);color:var(--ui-foreground-muted)}
 .bc-ph.none .fam{position:absolute;inset:6px;width:auto;height:auto}
@@ -415,7 +421,6 @@ button.rh-r{padding:2px 0;border-radius:6px}
 .bc-t span{font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-accent)}
 .bc-t em{font-style:italic;font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-accent)}
 .bc-s{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:79px}
-.bc-start{width:100%}
 /* Flairs */
 .fl{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:20px;height:20px;border-radius:14px;font-size:12px;line-height:1}
 .fl b{font-weight:var(--w-med);font-size:12px;line-height:12px;letter-spacing:.36px}
@@ -448,13 +453,17 @@ button.fl-more:hover{background:var(--ui-background-muted)}
   background:linear-gradient(to bottom,var(--ui-background-transparent),var(--icons-green-background));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .al.quiet{--stroke:var(--ui-subtle-border-accent);background:var(--ui-focus-background)}
 .al-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:40px;background:var(--icons-green-background);color:var(--icons-green-foreground);font-size:18px}
-.al-t{flex:1 0 0;min-width:0;display:flex;flex-direction:column}
-.al-t b{font-weight:var(--w-med);font-size:16px;line-height:24px;letter-spacing:.48px}
-.al-t span{font-size:14px;line-height:19px;color:var(--ui-foreground-accent)}
-.al-t span.al-rep{margin-top:8px;color:var(--ui-foreground)}
-.al-rep strong{font-weight:var(--w-med);color:var(--icons-green-foreground)}
+.al{line-height:normal}
+.al-main{flex:1 0 0;min-width:0;display:flex;align-items:center;gap:15px}
+.al-t{flex:1 0 0;min-width:0;display:flex;flex-direction:column;gap:5px}
+.al-h{display:flex;flex-direction:column;gap:2px}
+.al-t .al-title{display:block;font-weight:var(--w-med);font-size:16px;line-height:24px;letter-spacing:.48px;color:var(--ui-foreground)}
+.al-t .al-where{display:block;font-size:14px;line-height:19px;letter-spacing:.14px;color:var(--ui-foreground-accent)}
+.al-t .al-rep{display:block;font-size:14px;line-height:19px;letter-spacing:.14px;color:var(--ui-foreground)}
+.al-rep strong{font-weight:var(--w-med);line-height:19px;color:var(--icons-green-foreground)}
 .al.quiet .al-rep strong{color:var(--ui-foreground)}
-.al>.fa-chevron-right{flex:none;font-size:18px;color:var(--ui-subtle-border-accent)}
+.al-chev{flex:none;display:grid;place-items:center;width:12px;height:12px;overflow:visible;font-size:18px;line-height:1;color:var(--ui-subtle-border-accent)}
+.al{gap:8px}
 
 /* ===================== BOTTOM SHEETS (Edit List Details · Add Species · Share) ===================== */
 .sheet-layer{position:absolute;inset:0;z-index:50;isolation:isolate;transform:translateZ(0)}
@@ -829,7 +838,7 @@ textarea.field{height:80px}
   const FIGMA = {
     home: ['32044-216511', 'Homescreen'],
     myAudubon: ['32013-194095', 'My Audubon'],
-    lists: ['32044-215596', 'Lists Populated Birdathon'],
+    lists: ['32076-2730', 'Lists Populated Birdathon Large Version'],
     listsEmpty: ['32036-197024', 'List Main No Lists'],
     listsSection: ['32036-197023', 'Lists section'],
     listReporting: ['32038-212953', 'List with Bird Alert – Reporting'],
@@ -1202,12 +1211,14 @@ textarea.field{height:80px}
   function alertCard(l) {
     const rep = l.alerts === true && l.reports > 0;
     return h('button', {class: rep ? 'al' : 'al quiet', type: 'button', 'data-soon': 'Bird Alert reports'},
-      h('span', {class: 'al-ic', 'aria-hidden': 'true'}, h('i', {class: rep ? 'fa-solid fa-bell-ring' : 'fa-solid fa-bell'})),
-      h('span', {class: 'al-t'},
-        h('b', {text: 'Bird Alert On'}),
-        h('span', {text: l.where || 'Portland, ME'}),
-        h('span', {class: 'al-rep'}, h('strong', {text: rep ? `${l.reports} Species Reported` : 'No Reports'}), ' in the Last 24 Hrs.')),
-      h('i', {class: 'fa-regular fa-chevron-right', 'aria-hidden': 'true'}));
+      h('span', {class: 'al-main'},
+        h('span', {class: 'al-ic', 'aria-hidden': 'true'}, h('i', {class: rep ? 'fa-solid fa-bell-ring' : 'fa-solid fa-bell'})),
+        h('span', {class: 'al-t'},
+          h('span', {class: 'al-h'},
+            h('span', {class: 'al-title', text: 'Bird Alert On'}),
+            h('span', {class: 'al-where', text: l.where || 'Portland, ME'})),
+          h('span', {class: 'al-rep'}, h('strong', {text: rep ? `${l.reports} Species Reported` : 'No Reports'}), ' in the Last 24 Hrs.'))),
+      h('span', {class: 'al-chev', 'aria-hidden': 'true'}, h('i', {class: 'fa-regular fa-chevron-right'})));
   }
   function emptyLists() {
     return h('div', {class: 'empty'},
@@ -1223,17 +1234,18 @@ textarea.field{height:80px}
     const lists = visibleLists();
     if (state.nolists || !lists.length) { body.replaceChildren(emptyLists()); return; }
     const withAlerts = lists.filter(l => l.alerts === true).length;
+    const bd = lists.find(l => l.kind === 'birdathon');
     body.replaceChildren(
+      /* Birdathon module first, then the list count, then the lists (Figma 32076:2730) */
+      ...(bd ? [h('div', {class: 'bd-mod'},
+        listPhoto(bd),
+        h('div', {class: 'bd-txt'}, h('h2', {text: bd.name}), h('p', null, 'Longer description TKTK', h('br'), 'TKTK')),
+        h('button', {class: 'pbtn primary', type: 'button', 'data-soon': 'Birdathon', text: 'Learn More'}))] : []),
       h('div', {class: 'rh'}, h('b', {text: `${lists.length} Lists`}),
         h('button', {class: 'rh-r', type: 'button', 'data-go': 'alerts', 'aria-label': `${withAlerts} lists with alerts. Bird Alert Settings`},
           h('i', {class: 'fa-solid fa-bell', 'aria-hidden': 'true'}), `${withAlerts} with Alerts`)),
-      h('ul', {class: 'bc-list'}, lists.map(l => l.kind === 'birdathon'
-        ? h('li', {class: 'bc bc-wrap'},
-            h('button', {class: 'bc-btn', type: 'button', 'data-soon': 'Birdathon'}, listPhoto(l),
-              h('span', {class: 'bc-t'}, h('b', {text: l.name}), h('span', {text: speciesLabel(countOf(l))})),
-              h('span', {class: 'bc-s'}, listStatus(l))),
-            h('button', {class: 'pbtn primary bc-start', type: 'button', 'data-soon': 'Birdathon', text: 'Start Birdathon'}))
-        : h('li', {class: 'bc'},
+      h('ul', {class: 'bc-list'}, lists.filter(l => l.kind !== 'birdathon').map(l =>
+        h('li', {class: 'bc'},
             h('button', {class: 'bc-btn', type: 'button', 'data-open': l.id}, listPhoto(l),
               h('span', {class: 'bc-t'}, h('b', {text: l.name}), h('span', {text: speciesLabel(countOf(l))})),
               h('span', {class: 'bc-s'}, listStatus(l)))))));
@@ -1241,7 +1253,7 @@ textarea.field{height:80px}
   function renderDetail() {
     const l = curList();
     if (!l) return;
-    $('#ldOldTitle').textContent = l.name;
+    $('#ldOldTitle').textContent = '';
     const n = countOf(l);
     const reported = new Set(l.alerts === true && l.reports > 0 ? REPORTED.slice(0, l.reports).map(k => l.sp[k]) : []);
     $('#ldBody').replaceChildren(
