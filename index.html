@@ -59,7 +59,7 @@
   --icons-red-background:#fecac2;    --icons-red-foreground:#9f1601;
   --ui-danger:#c51b01; --ui-danger-accent:#fea79a;
   --scrim-45:rgba(22,27,38,.4);
-  --sheet-shadow:0 -2px 5px rgba(0,0,0,.16);
+  --sheet-shadow:0 -2px 10px rgba(0,0,0,.16);
   /* the top bar sits on the hero art, so Figma gives it the dark-mode tokens in both modes */
   --tb-fg:#f7f7f7; --tb-icon:#dddfe3; --tb-btn:rgba(60,68,88,.45);
   color-scheme:light;
@@ -499,6 +499,8 @@ button.fl-more:hover{background:var(--ui-background-muted)}
 @property --scrim-a{syntax:"<number>";inherits:true;initial-value:1}
 .closing>.sheet{animation:sheet-down .3s cubic-bezier(.4,0,.9,.6) forwards,scrim-out .3s ease-in forwards;pointer-events:none}
 .sheet.dragging{animation:none;transition:none}
+/* every bottom sheet: 1px inside stroke on the top edge only, in UI/subtle-border-accent, following the 16px corners (Figma 32146:60681) */
+.sheet::before{content:"";position:absolute;inset:0;z-index:20;border-top:1px solid var(--ui-subtle-border-accent);border-radius:inherit;pointer-events:none}
 .swapping>.sheet{animation:sheet-down .28s cubic-bezier(.4,0,.9,.6) forwards;pointer-events:none}
 .sheet.swap-in{animation:sheet-up .5s cubic-bezier(.32,.72,0,1)}
 .sheet:focus{outline:none}
@@ -629,7 +631,7 @@ textarea.field{height:80px}
 .phone.sheet-open [data-view],.phone.sheet-open [data-view] *,.phone.sheet-open .statusbar,.phone.sheet-open .nav,.phone.sheet-open .nav *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Upload Photo: a short sheet over the Edit sheet, with its own scrim */
 .ps-layer{position:absolute;inset:0;z-index:5}
-.sheet.photo{height:auto;bottom:-16px;align-items:center;gap:20px;padding:20px 0 66px;border-radius:16px;box-shadow:0 -2px 10px rgba(0,0,0,.16)}
+.sheet.photo{height:auto;bottom:-16px;align-items:center;gap:20px;padding:20px 0 66px;border-radius:16px}
 .ps-btns{display:flex;flex-direction:column;gap:10px;width:100%;padding:0 20px}
 .ps-btns .pbtn{width:100%}
 .ps-remove{width:350px}
