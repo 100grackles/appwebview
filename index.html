@@ -479,6 +479,34 @@ button.fl-more:hover{background:var(--ui-background-muted)}
 .idc img{width:100%;height:100%;object-fit:cover}
 .idc .fam{position:absolute;inset:6px;width:auto;height:auto}
 .idc::after{content:"";position:absolute;inset:0;border:1px solid var(--ui-subtle-border-accent);border-radius:inherit}
+.alm{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border-radius:14px;color:var(--ui-foreground)}
+.alm-main{flex:1 0 0;min-width:0;display:flex;align-items:center;gap:15px}
+.alm-ic{position:relative;flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:60px;background:var(--icons-green-background);color:var(--icons-green-foreground);font-size:27px}
+.alm-dot{position:absolute;left:45px;top:3.5px;width:12px;height:12px;border-radius:12px;background:var(--icons-green-foreground);box-shadow:inset 0 0 0 1px var(--ui-background)}
+.al-rep.quiet strong{color:var(--ui-foreground)}
+.ld-msg{padding:20px 0 10px}
+.rh.rh-after{width:350px;padding:10px 0 5px}
+.ed-al .alm{padding:0}
+.alu{position:relative;width:370px;padding-bottom:0;border-radius:20px;isolation:isolate}
+/* Figma 32162:18332: UI/focus-background card, 20px corners, a very soft drop shadow, no border */
+.alu{background:var(--ui-focus-background);box-shadow:0 4px 20px rgba(101,50,50,.04)}
+.alu .bc-list{padding:0}
+.alu .bc{background-image:linear-gradient(var(--ui-subtle-border-ui),var(--ui-subtle-border-ui))}
+.alu .bc:last-child{background:none}
+.alu .fl-more{background:transparent}
+.alu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:80px;padding:5px 14px 5px 10px;border-radius:20px;text-align:left;color:var(--ui-foreground)}
+.alu-main{flex:1 0 0;min-width:0;display:flex;align-items:center;gap:15px}
+.alu-ic{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:60px;background:var(--icons-green-background);color:var(--icons-green-foreground);font-size:27px}
+.alu-ic.on{background:var(--icons-green-foreground);color:var(--icons-green-background)}
+.alu-t{flex:1 0 0;min-width:0;display:flex;flex-direction:column}
+.alu-l1{display:block;font-size:16px;line-height:24px;letter-spacing:.48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alu-l1 strong{font-weight:var(--w-med)}
+.alu-l1 strong.g{color:var(--icons-green-foreground)}
+.alu-l2{display:block;font-size:14px;line-height:19px;letter-spacing:.14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alu-chev{flex:none;width:12px;text-align:center;font-size:16px;color:var(--ui-subtle-border)}
+.ld-msg.ld-alert{width:370px;padding:20px 0 0}
+.ld-alert + .rh{padding-top:10px}
+.ed-al .alu,.ed-al .alu-head{width:100%}
 .al-chev{flex:none;display:grid;place-items:center;width:12px;height:12px;overflow:visible;font-size:18px;line-height:1;color:var(--ui-subtle-border-accent)}
 .al{gap:8px}
 
@@ -541,7 +569,7 @@ textarea.field{height:80px}
 .ed-del{width:350px}
 
 /* Add Species: tabs, checkbox rows, sticky family headers, search pill */
-.tabs{flex:none;display:flex;width:100%;padding:20px 0 0;background:var(--ui-background)}
+.tabs{position:relative;flex:none;display:flex;width:100%;padding:20px 0 0;background:var(--ui-background)}
 .tab{flex:1 0 0;height:40px;border-bottom:1px solid var(--ui-background-accent);font-size:14px;line-height:14px;color:var(--ui-foreground)}
 .tab[aria-selected="true"]{border-bottom:2px solid var(--ui-primary);font-weight:var(--w-med);color:var(--ui-primary)}
 .as-list{padding-bottom:130px}
@@ -577,6 +605,7 @@ textarea.field{height:80px}
 .phone.sheet-open .toast{bottom:40px}
 /* Bird Alert sheet (Figma 32146:60692 Reports · 32146:60681 No Reports · 32146:60869 Settings) */
 .sheet.alert{height:auto;max-height:779px;padding-bottom:0}
+.sheet.alert #baBody{padding-top:0}
 .ba-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 20px;border-bottom:1px solid var(--ui-background-muted);background:var(--ui-background);border-radius:16px 16px 0 0}
 .ba-head h2{margin:0;font-weight:var(--w-med);font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground)}
 .ba-x{display:grid;place-items:center;width:29px;height:29px;border-radius:54px;background:var(--ui-background-muted);color:var(--ui-foreground-muted);font-size:16px}
@@ -905,8 +934,6 @@ textarea.field{height:80px}
     myAudubon: ['32013-194095', 'My Audubon'],
     lists: ['32056-216782', 'Lists Populated Birdathon'],
     listsCta: ['32076-2730', 'Lists Populated Birdathon Large Version'],
-    alertReports: ['32146-60692', 'Bird Alert Reports'],
-    alertNone: ['32146-60681', 'Bird Alert No Reports'],
     alertSettings: ['32146-60869', 'Bird Alert Settings'],
     listsEmpty: ['32036-197024', 'List Main No Lists'],
     listsSection: ['32036-197023', 'Lists section'],
@@ -1283,22 +1310,26 @@ textarea.field{height:80px}
   function idCircle(b) {
     return h('span', {class: 'idc', 'aria-hidden': 'true'}, b.photo ? h('img', {src: b.photo, alt: ''}) : famEl(b.fam));
   }
-  function alertCard(l, act) {
-    const still = false; act = act || 'alert';
+  /* Bird Alert (Figma 32162:18320 reporting · 32162:18527 no reports): an 80px row; with reports it heads a tinted box
+     holding the reported species */
+  function alertCard(l, act, withSpecies) {
+    act = act || 'alert';
     const reps = reportedOf(l), rep = reps.length > 0;
-    const attrs = still ? {class: rep ? 'al' : 'al quiet'} : {class: rep ? 'al' : 'al quiet', type: 'button', 'data-act': act, 'aria-haspopup': 'dialog'};
-    return h(still ? 'div' : 'button', attrs,
-      h('span', {class: 'al-main'},
-        rep ? h('span', {class: 'idcs'}, reps.slice(0, 3).map(i => idCircle(BIRDS[i])))
-            : h('span', {class: 'al-ic', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-bell'})),
-        h('span', {class: 'al-t'},
-          h('span', {class: 'al-h'},
-            h('span', {class: 'al-title', text: rep ? 'Bird Alert' : 'Bird Alert On'}),
-            h('span', {class: 'al-where', text: l.where || 'Portland, ME'})),
-          rep ? h('span', {class: 'al-rep'}, h('strong', {text: `${reps.length} Report${reps.length > 1 ? 's' : ''}`}), ' Last 24 Hours.')
-              : h('span', {class: 'al-rep'}, h('strong', {text: 'No Reports'}), ' in the Last 24 Hrs.'))),
-      !still && h('span', {class: 'al-chev', 'aria-hidden': 'true'}, h('i', {class: 'fa-regular fa-chevron-right'})));
+    const head = h('button', {class: 'alu-head', type: 'button', 'data-act': act, 'aria-haspopup': 'dialog',
+        'aria-label': `Bird Alert settings. ${rep ? reps.length + ' reports in the last 24 hours' : 'Bird Alert on, no reports yet'}. ${l.where || 'Portland, ME'}`},
+      h('span', {class: 'alu-main'},
+        h('span', {class: rep ? 'alu-ic on' : 'alu-ic', 'aria-hidden': 'true'}, h('i', {class: rep ? 'fa-solid fa-bell-ring' : 'fa-solid fa-bell'})),
+        h('span', {class: 'alu-t'},
+          rep ? h('span', {class: 'alu-l1'}, h('strong', {class: 'g', text: `${reps.length} Report${reps.length > 1 ? 's' : ''}`}), ' Last 24 Hrs.')
+              : h('span', {class: 'alu-l1'}, h('strong', {text: 'Bird Alert On'}), ' - No Reports Yet'),
+          h('span', {class: 'alu-l2', text: l.where || 'Portland, ME'}))),
+      h('i', {class: 'fa-regular fa-chevron-right alu-chev', 'aria-hidden': 'true'}));
+    if (!rep) return head;
+    return h('div', {class: 'alu'}, head,
+      withSpecies && h('ul', {class: 'bc-list'}, l.sp.filter(i => reps.includes(i)).map(i => speciesRow(l, i, false))));
   }
+
+
 
   function emptyLists() {
     return h('div', {class: 'empty'},
@@ -1346,20 +1377,20 @@ textarea.field{height:80px}
       h('div', {class: 'ld-btns'},
         h('button', {class: 'pbtn primary', type: 'button', 'data-act': 'add', text: 'Add Species'}),
         h('button', {class: 'pbtn muted', type: 'button', 'data-act': 'share', text: 'Share'})),
-      l.alerts === true ? h('div', {class: 'ld-msg'}, alertCard(l)) : h('div', {style: 'height:20px'}),
+      l.alerts === true ? h('div', {class: 'ld-msg ld-alert'}, alertCard(l, 'alert', true)) : h('div', {style: 'height:20px'}),
       h('div', {class: 'rh'}, h('b', {text: speciesLabel(n)}),
         h('button', {class: 'rh-r', type: 'button', 'data-soon': 'Sorting'}, 'Alphabetical', h('i', {class: 'fa-solid fa-chevron-down', 'aria-hidden': 'true'}))),
-      n ? h('ul', {class: 'bc-list'}, l.sp.map(i => {
-        const b = BIRDS[i];
-        let st = null;
-        if (l.alerts === true) st = reported.has(i)
-          ? h('span', {class: 'fl fl-ct', title: 'Reported in the last 24 hours'}, h('i', {class: 'fa-solid fa-bell', 'aria-hidden': 'true'}))
-          : null;   /* not reported: no icon (Figma 32038:212953) */
-        return h('li', {class: 'bc'}, birdPhoto(b),
-          h('span', {class: 'bc-t'}, h('b', {text: b.name}), h('em', {text: b.sci})),
-          h('span', {class: 'bc-s'}, st,
-            h('button', {class: 'fl fl-more', type: 'button', 'data-soon': 'Species options', 'aria-label': `More for ${b.name}`}, h('i', {class: 'fa-solid fa-ellipsis', 'aria-hidden': 'true'}))));
-      })) : h('p', {class: 'as-none', text: 'No species yet. Tap Add Species to start this list.'}));
+      n ? h('ul', {class: 'bc-list'}, l.sp.filter(i => !reported.has(i)).map(i => speciesRow(l, i, false)))
+        : h('p', {class: 'as-none', text: 'No species yet. Tap Add Species to start this list.'}));
+  }
+  /* a species row on a list page; reported species carry the green bell, others no icon */
+  function speciesRow(l, i, reported) {
+    const b = BIRDS[i];
+    return h('li', {class: 'bc'}, birdPhoto(b),
+      h('span', {class: 'bc-t'}, h('b', {text: b.name}), h('em', {text: b.sci})),
+      h('span', {class: 'bc-s'},
+        reported && h('span', {class: 'fl fl-ct', title: 'Reported in the last 24 hours'}, h('i', {class: 'fa-solid fa-bell', 'aria-hidden': 'true'})),
+        h('button', {class: 'fl fl-more', type: 'button', 'data-soon': 'Species options', 'aria-label': `More for ${b.name}`}, h('i', {class: 'fa-solid fa-ellipsis', 'aria-hidden': 'true'}))));
   }
   function renderView() {
     const v = VIEW_OF[state.screen];
@@ -1581,7 +1612,7 @@ textarea.field{height:80px}
   const alertTarget = () => alertFor || curList();
   /* open the Bird Alert sheet for a list; from Edit List Details it swaps in place and comes back there */
   function openAlert(l, tab, ret) {
-    alertFor = l; alertTab = tab; alertBuf = null; alertReturn = ret || '';
+    alertFor = l; alertTab = 'settings'; alertBuf = null; alertReturn = ret || '';
     if (alertReturn) swapSheet(() => { state.sheet = 'alert'; shownSheet = ''; apply(); });
     else openSheet('alert');
   }
@@ -1613,12 +1644,27 @@ textarea.field{height:80px}
   }
   const TIME_ZONES = ['Eastern Time - New York', 'Central Time - Chicago', 'Mountain Time - Denver', 'Pacific Time - Los Angeles', 'Alaska Time - Anchorage', 'Hawaii Time - Honolulu'];
   const SEND_TIMES = ['6:00AM', '9:00AM', '12:00PM', '3:00PM', '6:00PM', '9:00PM'];
+  /* a tab switch that changes the sheet's height (Reports ↔ Settings) eases the sheet to its new height */
+  function animateSheetHeight(sh, change) {
+    const from = sh.offsetHeight;
+    change();
+    const to = sh.offsetHeight;
+    if (Math.abs(to - from) < 2 || reduceMQ.matches) return;
+    sh.style.transition = 'none';
+    sh.style.height = from + 'px';
+    void sh.offsetHeight;
+    sh.style.transition = 'height .4s cubic-bezier(.32,.72,0,1)';
+    sh.style.height = to + 'px';
+    const done = e => { if (e && e.target !== sh) return; sh.removeEventListener('transitionend', done); sh.style.height = ''; sh.style.transition = ''; };
+    sh.addEventListener('transitionend', done);
+    setTimeout(done, 500);
+  }
   function setAlertTab(t) {
     alertTab = t;
     const sh = $('#sheet');
     $$('[data-al-tab]', sh).forEach(b => b.setAttribute('aria-selected', String(b.dataset.alTab === t)));
     const box = $('#baBody', sh);
-    if (box) { box.replaceChildren(...alertBody(alertTarget())); box.scrollTop = 0; }
+    if (box) animateSheetHeight(sh, () => { box.replaceChildren(...alertBody(alertTarget())); box.scrollTop = 0; });
     updateFigma();
   }
   function alertBody(l) {
@@ -1683,8 +1729,6 @@ textarea.field{height:80px}
     return [
       h('div', {class: 'ba-head'}, h('h2', {text: 'Bird Alert'}),
         h('button', {class: 'ba-x', type: 'button', 'data-act': 'cancel-sheet', 'aria-label': 'Close'}, h('i', {class: 'fa-solid fa-xmark', 'aria-hidden': 'true'}))),
-      h('div', {class: 'tabs ba-tabs', role: 'tablist'}, [['reports', 'Reports'], ['settings', 'Settings']].map(([id, label]) =>
-        h('button', {class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(alertTab === id), 'data-al-tab': id, text: label}))),
       h('div', {class: 'sh-scroll', id: 'baBody'}, ...alertBody(alertTarget()))];
   }
   function saveAlert() {
@@ -1843,7 +1887,7 @@ textarea.field{height:80px}
     const l = curList();
     if (photoOpen) return FIGMA.photo;
     if (state.sheet === 'share') return FIGMA.share;
-    if (state.sheet === 'alert') { const al = alertTarget(); return alertTab === 'settings' ? FIGMA.alertSettings : (al && reportedOf(al).length ? FIGMA.alertReports : FIGMA.alertNone); }
+    if (state.sheet === 'alert') return FIGMA.alertSettings;
     if (state.sheet === 'edit') { const s = subject(); return (editBuf ? editBuf.alerts : s && s.alerts === true) ? FIGMA.editAlerts : FIGMA.edit; }
     if (state.sheet === 'add' || state.sheet === 'new') return addTab === 'tax' ? FIGMA.addTaxonomy : FIGMA.add;
     switch (state.screen) {
