@@ -395,28 +395,20 @@ i.fa-light{--fa-style:300;font-weight:300}
 .phone[data-top="updated"] .si-years-old{display:none}
 .si-year{height:40px;padding:0 10px;border-radius:44px;font-weight:var(--w-med);font-size:14px;line-height:14px;letter-spacing:.42px;color:var(--ui-foreground)}
 .si-year[aria-pressed="true"]{background:var(--ui-navbar-button-fill)}
-.si-item{cursor:pointer;position:relative;display:flex;flex-direction:column;gap:9px;padding:11px 20px}
-.si-item::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:var(--ui-background-muted)}
-.si-item:last-child::after{display:none}
-.si-btn{display:flex;flex-direction:column;gap:9px;width:100%;text-align:left}
-.si-top{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%}
-.si-t{flex:1 0 0;min-width:0;display:flex;flex-direction:column}
-.si-t b{font-weight:var(--w-med);font-size:16px;line-height:21px;letter-spacing:.32px;color:var(--ui-foreground)}
-.si-sub{font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.si-chev{flex:none;display:grid;place-items:center;width:16px;height:32px;font-size:16px;color:var(--ui-foreground-muted)}
-.si-dur{font-size:12px;line-height:15px;letter-spacing:.36px;color:var(--ui-foreground-accent);font-variant-numeric:tabular-nums}
-.si-ids{display:flex;align-items:center;gap:5px;height:30px}
-.si-id{position:relative;flex:none;width:30px;height:30px;border-radius:40px;overflow:hidden;background:var(--ui-focus-background)}
-/* 1px UI/subtle-border-accent drawn inside, over the photo (as on Field Guide Matches) */
-.si-id::after{content:"";position:absolute;inset:0;z-index:1;border:1px solid var(--ui-subtle-border-accent);border-radius:inherit;pointer-events:none}
+.si-item{position:relative;margin:0 10px;padding:5px 10px}
+.si-item::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:1px;background:var(--ui-background-muted)}
+.si-btn{display:flex;align-items:center;width:100%;height:70px;text-align:left}
+.si-thumb-wrap{flex:none;width:60px;height:60px}
+.si-thumb{position:relative;display:block;width:60px;height:60px;border-radius:12px;overflow:hidden;background:var(--ui-background-accent)}
+.si-thumb.grid{display:grid;grid-template-columns:repeat(3,16px);grid-auto-rows:16.67px;gap:1px 2px;padding:4px}
+.si-thumb.none{display:grid;place-items:center;color:var(--icons-neutral-foreground)}
+.si-thumb.none svg{display:block}
+.si-cell{position:relative;border-radius:5px;overflow:hidden;background:var(--ui-foreground-muted)}
 .si-img{display:block;width:100%;height:100%;object-fit:cover}
-.si-more{cursor:pointer;display:flex;align-items:center;gap:5px;height:30px;font-weight:var(--w-med);font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-muted)}
-.si-more i{width:16px;text-align:center;font-size:14px}
-/* expanded: every species with the time it was first heard in the recording */
-.si-at{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;animation:fade-in .25s ease-out}
-.si-at li{display:flex;align-items:center;gap:5px;height:30px}
-.si-at b{flex:1 0 0;min-width:0;font-weight:var(--w-med);font-size:14px;line-height:16px;letter-spacing:.28px;color:var(--ui-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.si-at li>span:last-child{font-size:12px;line-height:15px;letter-spacing:.36px;color:var(--ui-foreground-accent);font-variant-numeric:tabular-nums}
+.si-t{flex:1 0 0;min-width:0;display:flex;flex-direction:column;gap:2px;padding-left:15px}
+.si-t b{font-weight:var(--w-med);font-size:16px;line-height:21px;letter-spacing:.32px;color:var(--ui-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-sub{font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.si-chev{flex:none;display:grid;place-items:center;width:27px;padding-left:7px;height:70px;font-size:16px;color:var(--ui-foreground-muted)}
 .ma-link{display:flex;align-items:center;gap:10px;width:100%;height:100%;text-align:left;border-radius:9px}
 
 /* ===================== LISTS (Figma section 32036:197023) ===================== */
@@ -731,6 +723,8 @@ textarea.field{height:80px}
 .sheet.sound{height:auto;max-height:779px}
 .ss-sheet{display:flex;flex-direction:column;align-items:center;gap:30px;padding:20px 0 50px}
 .ss-sheet.sp{gap:5px;padding-top:5px}
+.si-name{display:block;width:350px;height:50px;margin:0;padding:14px 12px;border:0;border-radius:8px;background:var(--ui-background-muted);font:inherit;font-size:16px;line-height:22px;letter-spacing:.16px;color:var(--ui-foreground);outline:none;-webkit-appearance:none;appearance:none}
+.si-name:focus-visible,.si-name:focus{box-shadow:inset 0 0 0 1.5px var(--ui-subtle-border-accent)}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;width:350px}
 .tile::after{content:"";position:absolute;inset:0;border:1px solid var(--ui-subtle-border-ui);border-radius:inherit;pointer-events:none}
 .tile{--to:var(--ui-background-muted);position:relative;display:flex;flex-direction:column;justify-content:space-between;width:170px;height:115px;padding:20px;border-radius:16px;text-align:left;background:linear-gradient(to bottom,var(--ui-background-transparent),var(--to))}
@@ -1694,8 +1688,6 @@ button.tile:hover{filter:brightness(.98)}
   /* Field Guide Matches draws its look-alikes from these too */
   [...SOUND_IDS.flatMap(r => r.birds), 'Indigo Bunting', 'American Goldfinch', 'Song Sparrow', 'Carolina Wren', 'Downy Woodpecker', 'Tufted Titmouse']
     .forEach(n => { SI_BIRDS[n] = {name: n, photo: ''}; });
-  const SI_ICONS = 9;   /* species photos that fit on a row; the rest fold into "+N" */
-  const siOpen = new Set();   /* rows whose species list is expanded */
   let siYear = 'all';
   function siSummary(birds) {
     if (!birds.length) return ['No Birds Identified'];
@@ -1703,6 +1695,8 @@ button.tile:hover{filter:brightness(.98)}
     if (birds.length === 2) return [`${birds[0]} and ${birds[1]}`];
     return [`${birds[0]}, ${birds[1]}, and ${birds.length - 2} more`];
   }
+  /* no birds identified: the binoculars placeholder from Figma (32306:16192), in Icons/neutral-foreground */
+  const SI_NONE_SVG = '<svg viewBox="0 0 35 29" width="35" height="29"><path fill="currentColor" d="M30.7244 3.85322C29.233 -1.43559 19.8864 -0.936641 19.8864 4.65153L19.9074 8.08297C18.4107 7.41788 16.4692 7.43364 14.9929 8.12927L15.0142 4.65153C15.0142 -0.936641 5.86648 -1.83474 4.17614 3.85322L0.0994318 20.019L0.141586 20.0306C0.0492138 20.511 0 21.0074 0 21.5158C0 25.707 3.28125 29 7.45739 29C11.6335 29 15.0142 25.707 15.0142 21.5158C15.0142 21.1057 14.9808 20.7037 14.9185 20.3112L14.9321 18.0902C15.7929 16.6566 18.9487 16.6073 19.9676 17.9423L19.9858 20.917H20.0107C19.9957 21.1148 19.9858 21.314 19.9858 21.5157C19.9858 25.7069 23.267 28.9999 27.4432 28.9999C31.6193 28.9999 35 25.7069 35 21.5157C35 20.5421 34.8156 19.6125 34.4831 18.7576L30.7244 3.85322ZM7.45739 26.7049C4.47443 26.7049 2.28693 24.5095 2.28693 21.5158C2.28693 18.5222 4.47443 16.227 7.45739 16.227C10.4403 16.227 12.7273 18.5222 12.7273 21.5158C12.7273 24.5095 10.4403 26.7049 7.45739 26.7049ZM12.7567 16.109C11.3932 14.7628 9.52298 13.9319 7.45739 13.9319C6.08622 13.9319 4.8127 14.2995 3.71895 14.9393L6.36364 4.45195C7.25852 1.3585 12.8267 1.85745 12.8267 4.65153L12.7567 16.109ZM14.9477 15.5347L14.9776 10.6308C15.8872 9.29041 18.8757 9.24671 19.9221 10.499L19.9526 15.4884C18.4348 14.7956 16.4442 14.8107 14.9477 15.5347ZM22.1442 16.1567L22.0739 4.65143C22.0739 1.85735 27.642 1.3584 28.5369 4.45185L31.1773 14.9221C30.0758 14.2928 28.8022 13.9318 27.4432 13.9318C25.3528 13.9318 23.4869 14.7819 22.1442 16.1567ZM27.4432 26.7049C24.4602 26.7049 22.2727 24.5095 22.2727 21.5158C22.2727 18.5222 24.4602 16.227 27.4432 16.227C29.6926 16.227 31.5456 17.5326 32.3212 19.4582L32.6136 20.6177L32.6399 20.6106C32.6872 20.9038 32.7131 21.2058 32.7131 21.5158C32.7131 24.5095 30.4261 26.7049 27.4432 26.7049Z"/></svg>';
   function renderSoundIds() {
     const years = [...new Set(SOUND_IDS.map(r => r.when.slice(-4)))].sort().reverse();
     if (siYear !== 'all' && !years.includes(siYear)) siYear = 'all';
@@ -1710,21 +1704,18 @@ button.tile:hover{filter:brightness(.98)}
     $('#siTitle').textContent = $('#siOldTitle').textContent = `${rows.length} Sound ID Session${rows.length === 1 ? '' : 's'}`;
     $$('.si-years').forEach(el => el.replaceChildren(...['all', ...years].map(y =>
       h('button', {class: 'si-year', type: 'button', 'data-si-year': y, 'aria-pressed': String(siYear === y), text: y === 'all' ? 'All-Time' : y}))));
+    /* Sound ID session list (Figma 32306:15322): a 60px thumbnail (one photo, or a 3×3 grid of up to 9), date and place, species count and length */
     $('#siList').replaceChildren(...rows.map(([r, i]) => {
-      const n = r.birds.length, more = n - SI_ICONS, open = more > 0 && siOpen.has(i);
-      /* the whole row opens the session; only the +N toggle (handled first) doesn't */
-      return h('li', {class: open ? 'si-item open' : 'si-item', 'data-session': i},
-        n ? h('div', {class: 'si-ids'},
-          ...r.birds.slice(0, SI_ICONS).map(name => h('span', {class: 'si-id'}, siPhoto(name, 'si-img'))),
-          more > 0 && h('button', {class: 'si-more', type: 'button', 'data-si-toggle': i, 'aria-expanded': String(open), 'aria-label': open ? 'Hide species' : `Show all ${n} species`},
-            `+${more}`, h('i', {class: `fa-solid fa-chevron-${open ? 'up' : 'down'}`, 'aria-hidden': 'true'}))) : null,
+      const n = r.birds.length;
+      const thumb = !n ? Object.assign(h('span', {class: 'si-thumb none'}), {innerHTML: SI_NONE_SVG})
+        : n === 1 ? h('span', {class: 'si-thumb one'}, siPhoto(r.birds[0], 'si-img'))
+        : h('span', {class: 'si-thumb grid'}, ...r.birds.slice(0, 9).map(name => h('span', {class: 'si-cell'}, siPhoto(name, 'si-img'))));
+      return h('li', {class: 'si-item'},
         h('button', {class: 'si-btn', type: 'button', 'data-session': i},
-          h('span', {class: 'si-top'},
-            h('span', {class: 'si-t'}, h('b', {text: `${r.when} – ${r.where}`}), h('span', {class: 'si-sub'}, ...siSummary(r.birds))),
-            h('span', {class: 'si-chev', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-chevron-right'}))),
-          h('span', {class: 'si-dur', text: r.len})),
-        open ? h('ul', {class: 'si-at'}, r.birds.map((name, k) => h('li', null,
-          h('span', {class: 'si-id'}, siPhoto(name, 'si-img')), h('b', {text: name}), h('span', {text: r.at[k]})))) : null);
+          h('span', {class: 'si-thumb-wrap', 'aria-hidden': 'true'}, thumb),
+          h('span', {class: 'si-t'}, h('b', {text: r.name || `${r.when} – ${r.where}`}),
+            h('span', {class: 'si-sub', text: `${n ? `${n} Species` : 'No Birds Identified'} • ${r.len}`})),
+          h('span', {class: 'si-chev', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-chevron-right'}))));
     }));
   }
   /* ---------- Sound ID sessions ---------- */
@@ -1754,10 +1745,12 @@ button.tile:hover{filter:brightness(.98)}
     $$('[data-bird]', phone).forEach(ph => { const b = SI_BIRDS[ph.dataset.bird]; if (b && b.photo) ph.replaceWith(h('img', {class: ph.className, src: b.photo, alt: ''})); });
   }
   const sessionWhen = r => r.when.replace(/, \d{4}$/, '');
+  /* a session's name: "Jan. 2 - Portland, ME" until it's renamed in Session Details */
+  const sessionName = r => r.name || `${sessionWhen(r)} - ${r.where}`;
   function renderSession() {
     const r = curSession();
     if (!r) return;
-    const title = `${sessionWhen(r)} - ${r.where}`;
+    const title = sessionName(r);
     $('#ssTitle').textContent = title; $('#ssOldTitle').textContent = title;
     $('#ssSub').textContent = r.sp.length ? `${r.sp.length} Result${r.sp.length === 1 ? '' : 's'}` : '';
     $('#ssList').replaceChildren(...(r.sp.length ? r.sp.map((sp, i) => {
@@ -1888,9 +1881,23 @@ button.tile:hover{filter:brightness(.98)}
   const confBar = (v, cls = 'ss-bar') => h('span', {class: v >= 0.6 ? cls : `${cls} low`, 'aria-hidden': 'true'}, h('i', {style: `width:${(v * 100).toFixed(1)}%`}));
   const soundHead = title => h('div', {class: 'ba-head'}, h('h2', {text: title}),
     h('button', {class: 'ba-x', type: 'button', 'data-act': 'cancel-sheet', 'aria-label': 'Close'}, h('i', {class: 'fa-solid fa-xmark', 'aria-hidden': 'true'})));
+  document.addEventListener('input', e => {
+    if (!e.target.matches('[data-session-name]')) return;
+    const r = curSession(); if (!r) return;
+    const v = e.target.value.trim();
+    r.name = v && v !== `${sessionWhen(r)} - ${r.where}` ? v : '';
+    const title = sessionName(r);
+    $('#ssTitle').textContent = title; $('#ssOldTitle').textContent = title;
+    renderSoundIds();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-session-name]')) e.target.blur(); });
+  document.addEventListener('focusout', e => { if (e.target.matches('[data-session-name]') && !e.target.value.trim()) { const r = curSession(); if (r) e.target.value = sessionName(r); } });
   function sheetSessionInfo(r) {
     const n = r.sp.length;
     return [soundHead('Session Details'), h('div', {class: 'sh-scroll'}, h('div', {class: 'ss-sheet'},
+      /* name editor (Single Line Input): renames the session everywhere as you type; empty goes back to the date and place */
+      h('input', {class: 'si-name', type: 'text', value: sessionName(r), 'aria-label': 'Session name', maxlength: '60',
+        autocomplete: 'off', enterkeyhint: 'done', 'data-session-name': ''}),
       h('div', {class: 'tiles'},
         tile('green', 'circle-plus', `${n} Sighting${n === 1 ? '' : 's'}`, [n ? `Add ${n} Bird${n === 1 ? '' : 's'}` : 'Add a Sighting'], {'data-soon': 'Adding sightings'}),
         tile('id', 'comment', 'Feedback', ['Rate Your Sound ID Experience'], {'data-soon': 'Feedback'}),
@@ -2342,8 +2349,6 @@ button.tile:hover{filter:brightness(.98)}
   phone.addEventListener('click', e => {
     const yr = e.target.closest('[data-si-year]');
     if (yr) { siYear = yr.dataset.siYear; renderSoundIds(); return; }
-    const tg = e.target.closest('[data-si-toggle]');
-    if (tg) { const i = +tg.dataset.siToggle; siOpen.has(i) ? siOpen.delete(i) : siOpen.add(i); renderSoundIds(); $(`[data-si-toggle="${i}"]`)?.focus(); return; }
     const ses = e.target.closest('[data-session]');
     if (ses) { Object.assign(state, {screen: 'sound-session', session: ses.dataset.session, match: '', sheet: ''}); apply(); return; }
     const spRow = e.target.closest('.ss-row[data-sp]');
