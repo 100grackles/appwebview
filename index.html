@@ -387,21 +387,36 @@ i.fa-light{--fa-style:300;font-weight:300}
 .ma-top.dense .ma-row{gap:12px}
 .ma-top.dense .ma-title{text-align:left}
 /* Sound IDs list rows */
-.si-list{list-style:none;margin:0;padding:0;width:100%}
-.si-item{position:relative}
+.si-list{list-style:none;margin:0;padding:0 0 40px;width:100%}
+/* My Sound IDs (Figma 29231:23856): year chips under the title, then a row per session */
+#siScroller .ma-top{height:165px}
+.si-years{display:flex;gap:10px;padding:10px 20px}
+.ma-top .si-years{position:absolute;left:0;right:0;top:105px}
+.phone[data-top="updated"] .si-years-old{display:none}
+.si-year{height:40px;padding:0 10px;border-radius:44px;font-weight:var(--w-med);font-size:14px;line-height:14px;letter-spacing:.42px;color:var(--ui-foreground)}
+.si-year[aria-pressed="true"]{background:var(--ui-navbar-button-fill)}
+.si-item{cursor:pointer;position:relative;display:flex;flex-direction:column;gap:9px;padding:11px 20px}
 .si-item::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:var(--ui-background-muted)}
 .si-item:last-child::after{display:none}
-.si-btn{display:flex;flex-direction:column;gap:9px;width:100%;padding:11px 20px;text-align:left;border-radius:20px}
-.si-top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.si-btn{display:flex;flex-direction:column;gap:9px;width:100%;text-align:left}
+.si-top{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%}
 .si-t{flex:1 0 0;min-width:0;display:flex;flex-direction:column}
 .si-t b{font-weight:var(--w-med);font-size:16px;line-height:21px;letter-spacing:.32px;color:var(--ui-foreground)}
-.si-sub{font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.si-sub strong{font-weight:var(--w-med)}
-.si-chev{flex:none;display:grid;place-items:center;height:32px;font-size:16px;color:var(--ui-foreground-muted)}
-.si-ids{display:flex;align-items:center;gap:5px}
-.si-id{position:relative;flex:none;width:30px;height:30px;border-radius:40px;overflow:hidden;background:var(--ui-focus-background);color:var(--ui-foreground-muted)}
-.si-id img{width:100%;height:100%;object-fit:cover}
-.si-more{font-weight:var(--w-med);font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-accent)}
+.si-sub{font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-chev{flex:none;display:grid;place-items:center;width:16px;height:32px;font-size:16px;color:var(--ui-foreground-muted)}
+.si-dur{font-size:12px;line-height:15px;letter-spacing:.36px;color:var(--ui-foreground-accent);font-variant-numeric:tabular-nums}
+.si-ids{display:flex;align-items:center;gap:5px;height:30px}
+.si-id{position:relative;flex:none;width:30px;height:30px;border-radius:40px;overflow:hidden;background:var(--ui-focus-background)}
+/* 1px UI/subtle-border-accent drawn inside, over the photo (as on Field Guide Matches) */
+.si-id::after{content:"";position:absolute;inset:0;z-index:1;border:1px solid var(--ui-subtle-border-accent);border-radius:inherit;pointer-events:none}
+.si-img{display:block;width:100%;height:100%;object-fit:cover}
+.si-more{cursor:pointer;display:flex;align-items:center;gap:5px;height:30px;font-weight:var(--w-med);font-size:14px;line-height:18px;letter-spacing:.42px;color:var(--ui-foreground-muted)}
+.si-more i{width:16px;text-align:center;font-size:14px}
+/* expanded: every species with the time it was first heard in the recording */
+.si-at{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;animation:fade-in .25s ease-out}
+.si-at li{display:flex;align-items:center;gap:5px;height:30px}
+.si-at b{flex:1 0 0;min-width:0;font-weight:var(--w-med);font-size:14px;line-height:16px;letter-spacing:.28px;color:var(--ui-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-at li>span:last-child{font-size:12px;line-height:15px;letter-spacing:.36px;color:var(--ui-foreground-accent);font-variant-numeric:tabular-nums}
 .ma-link{display:flex;align-items:center;gap:10px;width:100%;height:100%;text-align:left;border-radius:9px}
 
 /* ===================== LISTS (Figma section 32036:197023) ===================== */
@@ -1019,12 +1034,14 @@ button.tile:hover{filter:brightness(.98)}
             <h1 class="ma-title" id="siTitle">Sound IDs</h1>
             <button class="ma-avatar" type="button" data-soon="Searching your Sound IDs" aria-label="Search Sound IDs"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
           </div>
+          <div class="si-years" role="group" aria-label="Year"></div>
         </header>
         <header class="ma-top-old">
           <button class="ma-old-btn ma-old-back" type="button" data-go="home" aria-label="Back to Home"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
           <h1 class="ma-old-title" id="siOldTitle">Sound IDs</h1>
           <button class="ma-old-btn ma-old-prof" type="button" data-soon="Searching your Sound IDs" aria-label="Search Sound IDs"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         </header>
+        <div class="si-years si-years-old" role="group" aria-label="Year"></div>
         <ul class="si-list" id="siList"></ul>
       </div>
 
@@ -1178,7 +1195,7 @@ button.tile:hover{filter:brightness(.98)}
   const FIGMA = {
     home: ['32044-216511', 'Homescreen'],
     myAudubon: ['32013-194095', 'My Audubon'],
-    soundIds: ['29231-23118', 'Previous Recordings'],
+    soundIds: ['29231-23856', 'Saved Recordings'],
     soundSession: ['32242-43924', 'Sound ID Session'],
     sessionInfo: ['32242-43816', 'Session Info Tap'],
     speciesTap: ['32242-43828', 'Species Tap'],
@@ -1662,54 +1679,71 @@ button.tile:hover{filter:brightness(.98)}
         reported && h('span', {class: 'fl fl-ct', title: 'Reported in the last 24 hours'}, h('i', {class: 'fa-solid fa-bell', 'aria-hidden': 'true'})),
         h('button', {class: 'fl fl-more', type: 'button', 'data-soon': 'Species options', 'aria-label': `More for ${b.name}`}, h('i', {class: 'fa-solid fa-ellipsis', 'aria-hidden': 'true'}))));
   }
-  /* ---------- My Sound IDs: placeholder recordings (copy from the Figma frame) ---------- */
-  const SI_BIRDS = {};
-  ['Canada Goose', 'Gray Catbird', 'Mourning Dove', 'Baltimore Oriole', 'Indigo Bunting', 'Pileated Woodpecker', 'Northern Cardinal',
-   'American Robin', 'Black-capped Chickadee', 'Blue Jay', 'American Goldfinch', 'Song Sparrow'].forEach(n => { SI_BIRDS[n] = {name: n, photo: ''}; });
-  const TEN = ['Canada Goose', 'Gray Catbird', 'Mourning Dove', 'Baltimore Oriole', 'Indigo Bunting', 'American Robin', 'Black-capped Chickadee', 'Blue Jay', 'American Goldfinch', 'Song Sparrow'];
+  /* ---------- My Sound IDs: placeholder recordings ----------
+     Dates and places from the Figma frame (29231:23856); species, lengths and the in-recording times were picked at random once and are fixed. */
   const SOUND_IDS = [
-    {when: 'Jan. 2, 2025', where: 'Portland, ME', birds: TEN},
-    {when: 'Dec. 12, 2025', where: 'Portland, ME', birds: ['Baltimore Oriole']},
-    {when: 'Oct. 31, 2025', where: 'Portland, ME', birds: ['Pileated Woodpecker', 'Northern Cardinal']},
-    {when: 'Oct. 31, 2025', where: 'Fort Myers, FL', birds: []},
-    {when: 'Oct. 15, 2025', where: 'Portland, ME', birds: ['Mourning Dove', 'Indigo Bunting']},
-    {when: 'Oct. 12, 2025', where: 'Portland, ME', birds: TEN},
-    {when: 'Oct. 11, 2025', where: 'Portland, ME', birds: TEN}
+    {when: 'Dec. 12, 2025', where: 'Portland, ME', len: '02:29', birds: ['Atlantic Puffin'], at: ['01:30']},
+    {when: 'Oct. 31, 2025', where: 'Portland, ME', len: '02:09', birds: ['Gray Catbird', 'American Robin'], at: ['00:24', '02:05']},
+    {when: 'Jan. 2, 2025', where: 'Portland, ME', len: '02:18', birds: ['Blue Jay', 'Red-eyed Vireo', 'Gray Catbird', 'House Finch', 'Hermit Thrush', 'Canada Goose', 'Baltimore Oriole', 'Cedar Waxwing', 'Eastern Phoebe', 'Black-capped Chickadee', 'Northern Cardinal', 'Mourning Dove'],
+      at: ['00:10', '00:18', '00:19', '00:30', '00:31', '00:46', '00:50', '00:54', '00:58', '01:18', '01:23', '01:58']},
+    {when: 'Oct. 31, 2025', where: 'Fort Myers, FL', len: '01:50', birds: [], at: []},
+    {when: 'Oct. 15, 2025', where: 'Portland, ME', len: '06:06', birds: ['Red-winged Blackbird', 'Northern Cardinal'], at: ['05:48', '05:55']},
+    {when: 'Oct. 12, 2025', where: 'Portland, ME', len: '06:39', birds: ['Cedar Waxwing', 'Pileated Woodpecker', 'Northern Cardinal', 'Northern Mockingbird', 'Hermit Thrush'], at: ['01:06', '03:29', '04:23', '06:07', '06:32']}
   ];
+  const SI_BIRDS = {};
+  /* Field Guide Matches draws its look-alikes from these too */
+  [...SOUND_IDS.flatMap(r => r.birds), 'Indigo Bunting', 'American Goldfinch', 'Song Sparrow', 'Carolina Wren', 'Downy Woodpecker', 'Tufted Titmouse']
+    .forEach(n => { SI_BIRDS[n] = {name: n, photo: ''}; });
+  const SI_ICONS = 9;   /* species photos that fit on a row; the rest fold into "+N" */
+  const siOpen = new Set();   /* rows whose species list is expanded */
+  let siYear = 'all';
   function siSummary(birds) {
-    const b = n => h('strong', {text: n});
     if (!birds.length) return ['No Birds Identified'];
-    if (birds.length === 1) return [b(birds[0])];
-    if (birds.length === 2) return [b(birds[0]), ' and ', b(birds[1])];
-    return [b(birds[0]), ', ', b(birds[1]), ', and ' + (birds.length - 2), b(' more')];
+    if (birds.length === 1) return [birds[0]];
+    if (birds.length === 2) return [`${birds[0]} and ${birds[1]}`];
+    return [`${birds[0]}, ${birds[1]}, and ${birds.length - 2} more`];
   }
   function renderSoundIds() {
-    const n = SOUND_IDS.length;
-    $('#siTitle').textContent = $('#siOldTitle').textContent = `${n} Sound IDs`;
-    $('#siList').replaceChildren(...SOUND_IDS.map(r => h('li', {class: 'si-item'},
-      h('button', {class: 'si-btn', type: 'button', 'data-session': SOUND_IDS.indexOf(r)},
-        h('span', {class: 'si-top'},
-          h('span', {class: 'si-t'}, h('b', {text: `${r.when} – ${r.where}`}), h('span', {class: 'si-sub'}, ...siSummary(r.birds))),
-          h('span', {class: 'si-chev', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-chevron-right'}))),
-        r.birds.length ? h('span', {class: 'si-ids', 'aria-hidden': 'true'},
-          ...r.birds.slice(0, 5).map(name => { const sb = SI_BIRDS[name]; return h('span', {class: 'si-id'}, sb && sb.photo ? h('img', {src: sb.photo, alt: ''}) : null); }),
-          r.birds.length > 5 ? h('span', {class: 'si-more', text: `+${r.birds.length - 5}`}) : null) : null))));
+    const years = [...new Set(SOUND_IDS.map(r => r.when.slice(-4)))].sort().reverse();
+    if (siYear !== 'all' && !years.includes(siYear)) siYear = 'all';
+    const rows = SOUND_IDS.map((r, i) => [r, i]).filter(([r]) => siYear === 'all' || r.when.endsWith(siYear));
+    $('#siTitle').textContent = $('#siOldTitle').textContent = `${rows.length} Sound ID Session${rows.length === 1 ? '' : 's'}`;
+    $$('.si-years').forEach(el => el.replaceChildren(...['all', ...years].map(y =>
+      h('button', {class: 'si-year', type: 'button', 'data-si-year': y, 'aria-pressed': String(siYear === y), text: y === 'all' ? 'All-Time' : y}))));
+    $('#siList').replaceChildren(...rows.map(([r, i]) => {
+      const n = r.birds.length, more = n - SI_ICONS, open = more > 0 && siOpen.has(i);
+      /* the whole row opens the session; only the +N toggle (handled first) doesn't */
+      return h('li', {class: open ? 'si-item open' : 'si-item', 'data-session': i},
+        n ? h('div', {class: 'si-ids'},
+          ...r.birds.slice(0, SI_ICONS).map(name => h('span', {class: 'si-id'}, siPhoto(name, 'si-img'))),
+          more > 0 && h('button', {class: 'si-more', type: 'button', 'data-si-toggle': i, 'aria-expanded': String(open), 'aria-label': open ? 'Hide species' : `Show all ${n} species`},
+            `+${more}`, h('i', {class: `fa-solid fa-chevron-${open ? 'up' : 'down'}`, 'aria-hidden': 'true'}))) : null,
+        h('button', {class: 'si-btn', type: 'button', 'data-session': i},
+          h('span', {class: 'si-top'},
+            h('span', {class: 'si-t'}, h('b', {text: `${r.when} – ${r.where}`}), h('span', {class: 'si-sub'}, ...siSummary(r.birds))),
+            h('span', {class: 'si-chev', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-chevron-right'}))),
+          h('span', {class: 'si-dur', text: r.len})),
+        open ? h('ul', {class: 'si-at'}, r.birds.map((name, k) => h('li', null,
+          h('span', {class: 'si-id'}, siPhoto(name, 'si-img')), h('b', {text: name}), h('span', {text: r.at[k]})))) : null);
+    }));
   }
   /* ---------- Sound ID sessions ---------- */
-  const SI_DUR = ['01:50', '02:20', '11:32', '03:41', '20:00', '01:31', '01:21'];   /* durations from the Figma frame */
   const HEARD = ['Heard Once', 'Heard Twice', 'Heard 3 Times'];
   const CALLS = ['Loud Drumming', 'Calling', 'Alarm Calls', 'Song', 'Flight Call', 'Chip Notes'];
+  /* a fixed seed: the random confidence scores come out the same on every load */
+  let seed = 20261214;
+  const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   SOUND_IDS.forEach((r, i) => {
-    const [m, sec] = SI_DUR[i % SI_DUR.length].split(':').map(Number);
+    const [m, sec] = r.len.split(':').map(Number);
     r.dur = m * 60 + sec;
     r.time = ['10:36 AM', '7:12 AM', '6:48 AM', '5:55 PM', '8:20 AM', '9:05 AM', '6:30 AM'][i % 7];
     r.weather = ['65° Rainy', '41° Cloudy', '52° Sunny', '78° Humid', '58° Clear', '49° Windy', '55° Foggy'][i % 7];
     /* confidence bars are random: 35–98%; 60% or more counts as confirmed (green with a check) */
     r.sp = r.birds.map(name => {
-      const conf = 0.35 + Math.random() * 0.63;
+      const conf = 0.35 + rand() * 0.63;
       /* the Score Breakdown factors sit around the overall score: clear library match, repeated match, expected here now */
-      const f = () => Math.min(0.98, Math.max(0.2, conf - 0.3 + Math.random() * 0.45));
-      return {name, conf, heard: HEARD[Math.floor(Math.random() * 2.4)], factors: [f(), f(), f()]};
+      const f = () => Math.min(0.98, Math.max(0.2, conf - 0.3 + rand() * 0.45));
+      return {name, conf, heard: HEARD[Math.floor(rand() * 2.4)], factors: [f(), f(), f()]};
     });
   });
   const curSession = () => SOUND_IDS[+state.session] && state.session !== '' ? SOUND_IDS[+state.session] : null;
@@ -2306,6 +2340,10 @@ button.tile:hover{filter:brightness(.98)}
   const ldScroller = $('#ldScroller');
   ldScroller.addEventListener('scroll', () => ldScroller.classList.toggle('scrolled', ldScroller.scrollTop > 4), {passive: true});
   phone.addEventListener('click', e => {
+    const yr = e.target.closest('[data-si-year]');
+    if (yr) { siYear = yr.dataset.siYear; renderSoundIds(); return; }
+    const tg = e.target.closest('[data-si-toggle]');
+    if (tg) { const i = +tg.dataset.siToggle; siOpen.has(i) ? siOpen.delete(i) : siOpen.add(i); renderSoundIds(); $(`[data-si-toggle="${i}"]`)?.focus(); return; }
     const ses = e.target.closest('[data-session]');
     if (ses) { Object.assign(state, {screen: 'sound-session', session: ses.dataset.session, match: '', sheet: ''}); apply(); return; }
     const spRow = e.target.closest('.ss-row[data-sp]');
