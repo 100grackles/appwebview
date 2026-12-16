@@ -873,8 +873,8 @@ button.tile:hover{filter:brightness(.98)}
 .snd-btn i{flex:none;width:16px;font-size:13px;text-align:center}
 .snd-btn:hover{filter:brightness(.97)}
 :root[data-theme="dark"] .snd-btn:hover{filter:brightness(1.08)}
-.range-img{width:350px;height:350px;border-radius:14px;object-fit:contain;mix-blend-mode:multiply}
-:root[data-theme="dark"] .range-img{mix-blend-mode:normal;background:#fff9f0}
+.range-img{width:350px;height:350px;border-radius:14px;background-color:var(--ui-background);background-position:center;background-size:contain;background-repeat:no-repeat;background-blend-mode:multiply}
+:root[data-theme="dark"] .range-img{background-color:#fff9f0;background-blend-mode:normal}
 .rkey{display:flex;flex-wrap:wrap;gap:0 5px;width:350px}
 .rk{display:flex;align-items:center;gap:5px;width:172px;padding:4px 0;font-size:12px;line-height:19px;letter-spacing:.36px;color:var(--ui-foreground)}
 .rk span{flex:none;width:15px;height:15px;border-radius:5px;background:var(--c)}
@@ -3901,7 +3901,7 @@ button.tile:hover{filter:brightness(.98)}
       similar.length && h('div', {class: 'st3'}, h('h2', {text: 'Similar Species'}), h('button', {class: 'see-all', type: 'button', 'data-soon': 'The full list of similar species'}, 'See All')),
       similar.length && h('ul', {class: 'gallery', id: 'spSimilar', 'aria-label': 'Similar species'}, similar.map((b, k) => cardEl(b, k, false))),
       ...sec('Range', 'bird_range'),
-      r.map && h('img', {class: 'range-img', src: sized(r.map, 700), alt: `${r.name} range map`, loading: 'lazy', decoding: 'async'}),
+      r.map && Object.assign(h('div', {class: 'range-img', role: 'img', 'aria-label': `${r.name} range map`}), {style: `background-image:url(${JSON.stringify(sized(r.map, 700))})`}),
       r.map && h('div', {class: 'rkey'}, RANGE_KEY.map(([c, l]) => h('span', {class: 'rk'}, h('span', {style: `--c:${c}`}), l))),
       ...sec('Conservation Status', 'bird_conserv_status'),
       iucn && h('div', {class: 'iucn', role: 'img', 'aria-label': `IUCN Red List Status: ${IUCN_NAME[code]}`},
