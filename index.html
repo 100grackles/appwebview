@@ -3781,7 +3781,7 @@ button.tile:hover{filter:brightness(.98)}
     const out = $('#gfBody');
     if (!loaded) { out.replaceChildren(h('p', {class: 'sp-miss', text: failed ? 'This family couldn’t load from the Audubon API.' : 'Loading…'})); return; }
     if (!f) { out.replaceChildren(h('p', {class: 'sp-miss', text: 'There’s no bird family by that name in the guide.'})); return; }
-    out.replaceChildren(resultsHeader(`${f.list.length} Birds`, h('span', {class: 'rh-r'}, f.sci && h('em', {class: 'sci', text: f.sci}))), speciesBlock(f.list));
+    out.replaceChildren(speciesBlock(f.list));
   }
 
   /* ================= Options sheet (Figma 32413:189834) ================= */
