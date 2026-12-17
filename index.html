@@ -620,8 +620,10 @@ button.tile:hover{filter:brightness(.98)}
 .ss-sheet .pbtn.danger{width:350px}
 .sp-row{display:flex;align-items:center;width:370px;height:80px;padding:5px 10px;border-radius:20px;text-align:left}
 .sp-row .fa-chevron-right{flex:none;width:25px;text-align:center;font-size:15px;color:#bab0a1}
-.fm-rec{position:sticky;top:125px;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:20px;
-  background:var(--ui-navbar-background);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 -1px 0 var(--ui-subtle-border-ui),0 4px 15px rgba(0,0,0,.05)}
+.fm-dock{position:sticky;top:0;z-index:4;flex:none;width:100%;background:var(--ui-navbar-background);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 -1px 0 var(--ui-subtle-border-ui),0 4px 15px rgba(0,0,0,.05)}
+.fm-dock .ma-top,.fm-dock .ma-top-old{position:relative;top:auto;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.fm-rec{width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:20px}
+.fm-card.fm-mine{background:var(--ui-focus-background);box-shadow:var(--shadow-nice)}
 .fm-card{display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 0 8px;border-radius:16px;transition:background-color .2s,box-shadow .2s}
 .fm-card.active{background:var(--ui-focus-background);box-shadow:var(--shadow-nice)}
 .fm-title{display:flex;align-items:center;justify-content:space-between;gap:5px;width:350px;padding:4px 8px}
@@ -889,7 +891,7 @@ button.tile:hover{filter:brightness(.98)}
 .iu-tick{position:absolute;left:175px;top:96px;width:1px;height:6px;background:var(--button-ghost)}
 .iu-l{position:absolute;top:103px;font-size:12px;line-height:19px;letter-spacing:.36px;color:var(--ui-foreground);white-space:nowrap}
 .sp-miss{width:350px;padding:40px 0;text-align:center;font-size:16px;line-height:22px;color:var(--ui-foreground-muted)}
-.phone.sheet-open .fm-rec,.card-info{-webkit-backdrop-filter:none;backdrop-filter:none}
+.phone.sheet-open .fm-dock,.card-info{-webkit-backdrop-filter:none;backdrop-filter:none}
 .card-snd{position:absolute;top:8px;right:8px;z-index:4;width:25px;height:25px;border-radius:33px;display:grid;place-items:center;overflow:hidden;background:rgba(22,27,38,.65);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#fff;font-size:15px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(22,27,38,.55)}
 .card-snd[aria-pressed="true"]{background:rgba(22,27,38,.85);background:rgba(22,27,38,.85)}
 .card,.ncard{isolation:isolate}
@@ -1317,6 +1319,8 @@ button.tile:hover{filter:brightness(.98)}
 
       <!-- Field Guide Matches (Figma 32242:44219) -->
       <div class="scroller ls" id="fmScroller" data-view="sound-matches" hidden>
+        <!-- the top bar and Your Recording are one docked container with one blurred background (Figma 32191:40377) -->
+        <div class="fm-dock">
         <header class="ma-top dense">
           <div class="ma-row">
             <button class="ma-back" type="button" data-act="back-species" aria-label="Back to species details"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
@@ -1328,6 +1332,8 @@ button.tile:hover{filter:brightness(.98)}
           <button class="ma-old-btn ma-old-back" type="button" data-act="back-species" aria-label="Back to species details"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
           <h1 class="ma-old-title">Field Guide Matches</h1>
         </header>
+        <div class="fm-rec" id="fmRec"></div>
+        </div>
         <div class="ls-body" id="fmBody"></div>
       </div>
 
@@ -2679,10 +2685,12 @@ button.tile:hover{filter:brightness(.98)}
     const matches = [sp.name, ...pick].map((n, i) => ({name: n, score: scores[i], call: CALLS[i % CALLS.length]}));
     $('#fmSub').textContent = `${matches.length} Matches`;
     const card = (who, dur) => h('div', {class: 'fm-card'}, who, makeSpec(dur, 'inline'));
+    const mine = card(h('div', {class: 'fm-title'}, h('span', {class: 'fm-who'},
+      h('span', {class: 'fm-mic', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-microphone'})),
+      h('span', {class: 'fm-t'}, h('b', {text: 'Your Recording'}), h('span', {text: `Identified as ${sp.name}`})))), 5);
+    mine.classList.add('fm-mine');
+    $('#fmRec').replaceChildren(mine);
     $('#fmBody').replaceChildren(
-      h('div', {class: 'fm-rec'}, card(h('div', {class: 'fm-title'}, h('span', {class: 'fm-who'},
-        h('span', {class: 'fm-mic', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-microphone'})),
-        h('span', {class: 'fm-t'}, h('b', {text: 'Your Recording'}), h('span', {text: `Identified as ${sp.name}`})))), 5)),
       h('div', {class: 'fm-h'}, h('span', null, h('span', {class: 'fm-flair', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-magnifying-glass-waveform'})), 'Closest Matches in Field Guide'), h('small', {text: 'Match Score'})),
       h('div', {class: 'fm-list'}, matches.map(m => card(h('div', {class: 'fm-title'},
         h('span', {class: 'fm-who'}, h('span', {class: 'fm-ph'}, siPhoto(m.name, '')), h('span', {class: 'fm-t'}, h('b', {text: m.name}), h('span', {text: m.call}))),
