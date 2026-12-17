@@ -2339,11 +2339,17 @@ button.tile:hover{filter:brightness(.98)}
     const stopBtn = h('button', {class: 'spec-btn', type: 'button', 'data-act': 'live-stop', 'aria-label': 'Stop and save this Sound ID session'}, h('span', {class: 'spec-stop', 'aria-hidden': 'true'}));
     $('#slDock').replaceChildren(h('span', {class: 'pb', 'aria-hidden': 'true'}, h('i'), h('i'), h('i'), h('i'), h('i')),
       h('div', {class: 'spec spec-dock live', role: 'group', 'aria-label': 'Recording'}, strip, stopBtn, time));
-    strip.style.width = '100%';
+    /* recording has just started: the viewer begins blank and the spectrogram feeds in from the right edge (44px a second)
+       until it fills the viewer, then keeps scrolling, looping the texture */
+    let W = 0;
     const tick = () => {
       if (!live) return;
       const s = liveNow();
-      strip.style.backgroundPositionX = `${(-s * 44).toFixed(1)}px`;
+      W = W || strip.parentElement.clientWidth || 390;
+      const fed = s * 44, left = Math.max(0, W - fed);
+      strip.style.left = `${left.toFixed(1)}px`;
+      strip.style.width = `${(W - left).toFixed(1)}px`;
+      strip.style.backgroundPositionX = `${(-(fed - W + left)).toFixed(1)}px`;
       const txt = mmss(s); if (time.textContent !== txt) time.textContent = txt;
       live.raf = requestAnimationFrame(tick);
     };
