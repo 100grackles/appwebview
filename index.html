@@ -4401,7 +4401,7 @@ button.tile:hover{filter:brightness(.98)}
   })();
 
   if (state.sheet === 'onb') { state.screen = 'home'; state.sheet = ''; apply(); startOnboarding(); }
-  showArt(0, false);
+  showArt(Math.floor(Math.random() * HOME_ART.length), false);   /* each visit opens on a random artist-series design */
   apply();
   loadSpecies();
 })();
