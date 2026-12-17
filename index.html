@@ -2341,7 +2341,7 @@ button.tile:hover{filter:brightness(.98)}
     paintLive();
     /* the plan for this run (Launch → Hearing → up to 20 species in a minute): how many species, when each arrives, when birds are heard again */
     const pool = Object.keys(SI_BIRDS).sort(() => Math.random() - 0.5);
-    const total = Math.min(pool.length, Math.round(rnd(8, 20)));   /* up to 20 species in the first minute */
+    const total = Math.min(pool.length - 8, Math.round(rnd(8, 20)));   /* up to 20 species in the first minute, leaving 8 for unconfirmed birds */
     const tHear = rnd(1.8, 2.3), tFirst = tHear + rnd(0.9, 1.2);
     const times = [tFirst];
     for (let k = 1; k < total; k++) times.push(rnd(tFirst + 2, 60));
@@ -2660,12 +2660,12 @@ button.tile:hover{filter:brightness(.98)}
     /* live plan */
     soundHooks.liveStart.push(({later: at, pool, tFirst}) => {
       if (!pool.length) return;
-      /* demo: every session gets 2–4 unconfirmed birds (the first one early) and at least one is promoted out,
-         while at least one stays in the drawer */
-      const n = Math.min(pool.length, 2 + Math.floor(Math.random() * 3));
+      /* demo: every session hears 6–8 unconfirmed birds (the first one early); 1–3 are promoted out,
+         and at least 5 stay unconfirmed */
+      const n = Math.min(pool.length, 6 + Math.floor(Math.random() * 3));
       const times = [tFirst + 3 + Math.random() * 6, ...Array.from({length: n - 1}, () => tFirst + 8 + Math.random() * 40)].sort((a, b) => a - b);
       times.forEach((t, k) => at(t, () => impl.add(pool[k])));
-      const promos = n > 1 ? 1 + Math.floor(Math.random() * (n - 1)) : 0;
+      const promos = Math.max(0, Math.min(n - 5, 1 + Math.floor(Math.random() * 3)));
       const first = times[0] + 6 + Math.random() * 6;   /* the first promotion within ~20s of the first result */
       for (let k = 0; k < promos; k++) at(k ? Math.max(first + 6, times[k] + 6 + Math.random() * 20) : first, () => impl.promote());
     });
