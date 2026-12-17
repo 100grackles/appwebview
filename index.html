@@ -1086,6 +1086,7 @@ button.tile:hover{filter:brightness(.98)}
 .phone.splash-go .tb-btn,.phone.splash-go .nav,.phone.splash-go .statusbar{transition:opacity var(--sp-ease)}
 @media (prefers-reduced-motion:reduce){.phone.splash-go *{transition:none!important}}
 .unc-mode-opts{display:flex;flex-direction:column}
+.unc-mode-opts[hidden]{display:none}
 .ma-avatar.unc-btn,.ma-old-btn.unc-btn{position:relative;overflow:visible}
 .unc-btn svg{width:20px;height:20px;color:var(--ui-foreground-muted)}
 .unc-badge{position:absolute;left:25px;top:0;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:28px;background:var(--icons-red-background);color:var(--icons-red-foreground);font-weight:var(--w-med);font-size:10px;line-height:13px;letter-spacing:.3px}
@@ -1805,6 +1806,7 @@ button.tile:hover{filter:brightness(.98)}
     /* keep the screen, list and sheet consistent (a link can name a list that's gone) */
     if (!VIEW_OF[state.screen]) state.screen = 'home';
     if (Birds) Birds.fix();
+    soundHooks.apply.forEach(f => f(state.screen));
     if (state.screen !== 'home' && phone.classList.contains('side-open')) setSide(false);
     if (sideBack && state.screen !== sideBack && SECTION_OF[state.screen] !== SECTION_OF[sideBack]) sideBack = '';
     if (state.screen === 'lists-empty') { state.screen = 'lists'; state.nolists = '1'; }   /* older links */
@@ -2325,7 +2327,7 @@ button.tile:hover{filter:brightness(.98)}
      With nothing registered the core behaves exactly the same. */
   /* followOffset (sc => px kept below the followed position) and optionsSheet (() => sheet content) are optional
      hooks for test modules; left null, nothing changes */
-  const soundHooks = {liveStart: [], liveStop: [], sessionList: [], followOffset: null, optionsSheet: null};
+  const soundHooks = {liveStart: [], liveStop: [], sessionList: [], apply: [], followOffset: null, optionsSheet: null};
   function liveNow() { return live ? (performance.now() - live.t0) / 1000 : 0; }
   function startLive() {
     if (live) endLive();
@@ -2706,6 +2708,9 @@ button.tile:hover{filter:brightness(.98)}
       h('button', {class: 'chip', type: 'button', role: 'radio', 'aria-checked': String(v === mode), 'data-unc-mode': v}, h('span', {text: l}), h('i', {class: 'fa-solid fa-check', 'aria-hidden': 'true'}))));
     const sec = h('div', {class: 'unc-mode-opts'}, h('div', {class: 'opts-sub'}, h('h3', {id: 'ucbTitle', text: 'Unconfirmed Behavior'})), chips);
     $('#opts .opts-head').after(sec);
+    /* only offered while on the Sound ID screen */
+    sec.hidden = state.screen !== 'sound-live';
+    soundHooks.apply.push(screen => { sec.hidden = screen !== 'sound-live'; });
     const navChips = $('#opts [data-opt="bottom"]').parentElement;   /* same chip layout as the other sections */
     chips.className = navChips.className;
     function setURL() {
