@@ -1085,6 +1085,17 @@ button.tile:hover{filter:brightness(.98)}
 .phone.splash-go .hero-bird img,.phone.splash-go .tb-logo,.phone.splash-go .actions,.phone.splash-go .hero-credit,.phone.splash-go .hero~*{transition:transform var(--sp-ease),opacity var(--sp-ease)}
 .phone.splash-go .tb-btn,.phone.splash-go .nav,.phone.splash-go .statusbar{transition:opacity var(--sp-ease)}
 @media (prefers-reduced-motion:reduce){.phone.splash-go *{transition:none!important}}
+.unc-mode-opts{display:flex;flex-direction:column}
+.ma-avatar.unc-btn,.ma-old-btn.unc-btn{position:relative;overflow:visible}
+.unc-btn svg{width:20px;height:20px;color:var(--ui-foreground-muted)}
+.unc-badge{position:absolute;left:25px;top:0;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:28px;background:var(--icons-red-background);color:var(--icons-red-foreground);font-weight:var(--w-med);font-size:10px;line-height:13px;letter-spacing:.3px}
+.ucb-tabs{display:flex;width:390px;flex:none}
+.ucb-tabs button{display:flex;align-items:center;justify-content:center;width:195px;height:40px;font-size:14px;line-height:14px;letter-spacing:.42px;color:var(--ui-foreground);box-shadow:inset 0 -1px 0 var(--ui-background-accent)}
+.ucb-tabs button[aria-selected="true"]{font-weight:var(--w-med);color:var(--ui-primary-id);box-shadow:inset 0 -2px 0 var(--ui-primary-id)}
+.ucb-h{width:370px;margin:0 auto;padding:20px 10px 10px;font-weight:var(--w-med);font-size:17px;line-height:29px;color:var(--ui-foreground)}
+.ucb-list{list-style:none;margin:0 auto;padding:0 0 50px;width:370px}
+.ucb-list .ss-bar i{background:var(--red)}
+.ucb-none{padding:20px 20px 50px;font-size:14px;color:var(--ui-foreground-accent)}
 @media (max-width:759px){
   .opts{left:12px;right:12px;top:12px;width:auto;max-height:calc(100% - 24px)}
   .opts-chips .chip{flex:1 1 140px;width:auto}
@@ -1757,7 +1768,7 @@ button.tile:hover{filter:brightness(.98)}
   scroller.addEventListener('scroll', onScroll, {passive: true});
 
   /* ================= web view options (kept in the URL, so a link opens the same view) ================= */
-  const DEFAULTS = {bottom: 'liquid', top: 'updated', theme: 'light', bg: '', screen: 'home', list: '', sheet: '', nolists: '', birdathon: '', msid: '', session: '', match: '', tab: 'likely', bird: '', fam: '', view: 'gallery', month: '', sort: 'alpha', glist: ''};
+  const DEFAULTS = {bottom: 'liquid', top: 'updated', theme: 'light', bg: '', screen: 'home', list: '', sheet: '', nolists: '', birdathon: '', msid: '', session: '', match: '', tab: 'likely', bird: '', fam: '', view: 'list', month: '', sort: 'alpha', glist: ''};
   const state = Object.assign({}, DEFAULTS);
   const params = new URLSearchParams(location.search);
   if (['material', 'old'].includes(params.get('bottom'))) state.bottom = params.get('bottom');
@@ -1767,7 +1778,7 @@ button.tile:hover{filter:brightness(.98)}
   if (VIEW_OF[params.get('screen')]) state.screen = params.get('screen');
   if (/^[a-z0-9-]{1,40}$/.test(params.get('list') || '')) state.list = params.get('list');
   if (/^\d{1,3}$/.test(params.get('session') || '')) state.session = params.get('session');
-  if (/^\d{1,2}$/.test(params.get('match') || '')) state.match = params.get('match');
+  if (/^u?\d{1,2}$/.test(params.get('match') || '')) state.match = params.get('match');
   if (SHEET_NAMES[params.get('sheet')]) state.sheet = params.get('sheet');
   if (params.get('nolists') === '1') state.nolists = '1';
   if (params.get('birdathon') === '1') state.birdathon = '1';
@@ -1776,7 +1787,7 @@ button.tile:hover{filter:brightness(.98)}
   if (['likely', 'all', 'family', 'lists'].includes(params.get('tab'))) state.tab = params.get('tab');
   if (/^[a-z0-9-]{1,60}$/.test(params.get('bird') || '')) state.bird = params.get('bird');
   if (/^[a-z0-9-]{1,60}$/.test(params.get('fam') || '')) state.fam = params.get('fam');
-  if (params.get('view') === 'list') state.view = 'list';
+  if (params.get('view') === 'gallery') state.view = 'gallery';
   if (/^([1-9]|1[0-2])$/.test(params.get('month') || '')) state.month = params.get('month');
   if (['last', 'popular'].includes(params.get('sort'))) state.sort = params.get('sort');
   if (/^[a-z0-9-]{1,40}$/.test(params.get('glist') || '')) state.glist = params.get('glist');
@@ -2265,7 +2276,11 @@ button.tile:hover{filter:brightness(.98)}
     });
   });
   const curSession = () => SOUND_IDS[+state.session] && state.session !== '' ? SOUND_IDS[+state.session] : null;
-  const curSpecies = () => { const r = curSession(); return r && state.match !== '' ? r.sp[+state.match] : null; };
+  const curSpecies = () => {
+    const r = curSession(); if (!r || state.match === '') return null;
+    if (state.match[0] === 'u') { const u = (r.unconfirmed || [])[+state.match.slice(1)]; return u ? Object.assign(u, {heard: u.heard || 'Heard Once'}) : null; }   /* an unconfirmed bird */
+    return r.sp[+state.match];
+  };
   const siPhoto = (name, cls) => { const b = SI_BIRDS[name]; return b && b.photo ? h('img', {class: cls, src: b.photo, alt: ''}) : h('span', {class: cls, 'aria-hidden': 'true', 'data-bird': name}); };
   /* photos that arrive after a page is drawn are dropped in place, so a playing spectrogram isn't reset */
   function fillBirdPhotos() {
@@ -2308,7 +2323,9 @@ button.tile:hover{filter:brightness(.98)}
   let live = null;
   /* plug-in points for optional Sound ID features (e.g. the Unconfirmed drawer module below).
      With nothing registered the core behaves exactly the same. */
-  const soundHooks = {liveStart: [], liveStop: [], sessionList: []};
+  /* followOffset (sc => px kept below the followed position) and optionsSheet (() => sheet content) are optional
+     hooks for test modules; left null, nothing changes */
+  const soundHooks = {liveStart: [], liveStop: [], sessionList: [], followOffset: null, optionsSheet: null};
   function liveNow() { return live ? (performance.now() - live.t0) / 1000 : 0; }
   function startLive() {
     if (live) endLive();
@@ -2437,7 +2454,7 @@ button.tile:hover{filter:brightness(.98)}
   }
   /* autoscroll: on while the list is at the bottom; scrolling up to look turns it off (and keeps the position),
      getting back to the bottom turns it on again */
-  const followTop = sc => sc.scrollHeight - sc.clientHeight;
+  const followTop = sc => sc.scrollHeight - sc.clientHeight - (soundHooks.followOffset ? soundHooks.followOffset(sc) : 0);
   function followBottom() {
     const sc = $('#slScroller');
     live.autoUntil = performance.now() + 900;
@@ -2515,8 +2532,9 @@ button.tile:hover{filter:brightness(.98)}
     SOUND_IDS.forEach(r => { const u = SAVED[`${r.when}|${r.where}`]; if (u && !r.unconfirmed) r.unconfirmed = u.map(name => ({name, conf: 0.02 + Math.random() * 0.1})); });
     const lowBar = () => 0.02 + Math.random() * 0.1;   /* stays low */
 
-    function row(u) {
-      return h('li', {class: 'unc-item'}, ssRow({name: u.name, conf: u.conf, heard: u.heard || 'Heard Once'}, {tabindex: '-1', disabled: ''}));
+    /* each bird opens its species tap (Mini Guide while live, Species Details on a saved session) */
+    function row(u, i) {
+      return h('li', {class: 'unc-item'}, ssRow({name: u.name, conf: u.conf, heard: u.heard || 'Heard Once'}, {'data-unc': u.name, 'data-unc-i': i}));
     }
     function build(items) {
       const head = h('button', {class: 'unc-head', type: 'button', 'aria-expanded': 'false'},
@@ -2525,7 +2543,7 @@ button.tile:hover{filter:brightness(.98)}
           h('span', {class: 'unc-top'}, h('span', {class: 'unc-t'}, h('b', {class: 'unc-n'}), h('span', {class: 'unc-sub', text: 'Tap to Open'})),
             h('span', {class: 'fl fl-chev unc-chev', 'aria-hidden': 'true'}, h('i', {class: 'fa-solid fa-chevron-down'}))),
           h('span', {class: 'ss-bar unc-bar', 'aria-hidden': 'true'}, h('i', {style: 'width:10%'}))));
-      const body = h('ul', {class: 'unc-list'}, ...items.map(row));
+      const body = h('ul', {class: 'unc-list'}, ...items.map((u, i) => row(u, i)));
       const el = h('li', {class: 'unc'}, h('span', {class: 'unc-bg', 'aria-hidden': 'true'}), head, h('div', {class: 'unc-body'}, body));
       el._items = items;
       head.addEventListener('click', () => toggle(el));
@@ -2572,7 +2590,7 @@ button.tile:hover{filter:brightness(.98)}
         enter(el, list);
       } else {
         el._items.push(u);
-        const li = row(u); li.classList.add('unc-item-in');
+        const li = row(u, el._items.length - 1); li.classList.add('unc-item-in');
         $('.unc-list', el).append(li);
         if (el.classList.contains('open')) $('.unc-body', el).style.height = 'auto';
         count(el);
@@ -2584,6 +2602,7 @@ button.tile:hover{filter:brightness(.98)}
     /* comes in at the bottom like a new result (same rise-in and highlight), then the list follows as usual */
     function enter(el, list) {
       el.classList.remove('unc-in'); void el.offsetWidth; el.classList.add('unc-in');
+      if (impl.pin) el.setAttribute('data-pin-bottom', '');   /* "Always at Bottom": new results go in above it */
       list.append(el);
       if (live.follow) followBottom();
       else if (offScreen(el) === 'below') showPill('Unconfirmed Bird');
@@ -2626,7 +2645,7 @@ button.tile:hover{filter:brightness(.98)}
           el.classList.remove('promoting');
           setTimeout(() => $('.unc-lens', ic)?.remove(), 400);
           /* the confirmed card goes in right below the drawer; its photo starts in the drawer's lens and drops into place */
-          const card = addLiveSpecies(u.name, {cls: 'promoted', before: el.nextElementSibling, count: 2, conf: 0.45 + Math.random() * 0.3});
+          const card = addLiveSpecies(u.name, {cls: 'promoted', before: impl.pin ? el : el.nextElementSibling, count: 2, conf: 0.45 + Math.random() * 0.3});
           if (card) card.style.setProperty('--dy', `${card.getBoundingClientRect().top - el.getBoundingClientRect().top}px`);
           /* its confidence bar climbs from the drawer's low red to its new level */
           if (card) card.style.setProperty('--bar-from', `${(u.conf * 100).toFixed(1)}%`);
@@ -2643,10 +2662,10 @@ button.tile:hover{filter:brightness(.98)}
          while at least one stays in the drawer */
       const n = Math.min(pool.length, 2 + Math.floor(Math.random() * 3));
       const times = [tFirst + 3 + Math.random() * 6, ...Array.from({length: n - 1}, () => tFirst + 8 + Math.random() * 40)].sort((a, b) => a - b);
-      times.forEach((t, k) => at(t, () => add(pool[k])));
+      times.forEach((t, k) => at(t, () => impl.add(pool[k])));
       const promos = n > 1 ? 1 + Math.floor(Math.random() * (n - 1)) : 0;
       const first = times[0] + 6 + Math.random() * 6;   /* the first promotion within ~20s of the first result */
-      for (let k = 0; k < promos; k++) at(k ? Math.max(first + 6, times[k] + 6 + Math.random() * 20) : first, promote);
+      for (let k = 0; k < promos; k++) at(k ? Math.max(first + 6, times[k] + 6 + Math.random() * 20) : first, () => impl.promote());
     });
     /* saving: whatever is still unconfirmed goes with the session */
     soundHooks.liveStop.push((L, saved) => {
@@ -2661,9 +2680,102 @@ button.tile:hover{filter:brightness(.98)}
       $('.ss-none', list)?.remove();
       list.insertBefore(build(r.unconfirmed.slice()), list.children[r.uncAt ?? list.children.length] || null);
     });
-    return {add, promote};
+    /* what the live plan calls; a test module may swap these (left alone, it is the drawer as above) */
+    const impl = {add, promote, pin: false};
+    return {add, promote, impl, lowBar};
   })();
   /* ===================== /UNCONFIRMED DRAWER ===================== */
+
+  /* ===================== UNCONFIRMED BEHAVIOR — temporary test module (Figma 32519:15599) =====================
+     Three ways to handle unconfirmed birds in a live Sound ID, picked in Web View Options › Unconfirmed Behavior
+     (kept in the link as ?unc=bottom / ?unc=sheet). Changing it restarts the live session.
+       · In Sequence (default): the drawer exactly as before — this module does nothing.
+       · Always at Bottom: the drawer stays the last row; new results go in above it, and the list follows the newest
+         result, so once the list overflows the drawer sits behind the spectrogram until you scroll down to it.
+       · Bottom Sheet: unconfirmed birds stay out of the list; the top-right button shows how many, and opens a
+         "Sound ID" sheet with Unconfirmed and Options tabs.
+     To remove: delete this block and the CSS block marked UNCONFIRMED BEHAVIOR (the core hooks it uses stay inert). */
+  (() => {
+    const MODES = [['seq', 'In Sequence'], ['bottom', 'Always at Bottom'], ['sheet', 'Bottom Sheet']];
+    const ICON = '<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.293 9.849C12.2647 9.87485 12.2362 9.90043 12.2067 9.92537C12.0694 10.0627 12.2067 9.58193 12.2754 9.78802C12.2816 9.80824 12.2869 9.82872 12.293 9.849C14.367 7.9497 12.9793 3.5376 9.18451 3.5376C7.14811 3.5376 5.40766 5.18869 5.16262 7.17942L5.47543 6.97191L6.29966 8.34566L5.35553 8.97193C5.7876 10.193 6.81133 11.1124 8.10199 11.4281C8.14425 11.3179 8.18507 11.2066 8.22293 11.0931C8.29161 10.887 8.56637 11.3679 8.4977 11.5052C8.36325 11.486 8.23146 11.4598 8.10199 11.4281C7.36382 13.355 5.96119 14.7836 4.11938 15.7237C4.22101 15.7971 4.32386 15.8699 4.42923 15.9415C4.75722 16.1697 5.10086 16.3622 5.45618 16.5216C7.30387 15.3819 8.71192 13.7232 9.45927 11.5052C9.66536 10.887 9.3906 10.2689 8.70372 10.1315C7.39871 9.99411 6.71183 8.89512 6.71183 7.65872C6.71183 6.28497 7.81082 5.11731 9.18457 5.11731C11.5199 5.11731 12.2754 7.72739 11.2451 8.68903C10.7643 9.03247 10.4896 9.58193 10.7643 10.3375C11.493 12.5895 10.8156 15.2246 8.42586 17.1343C9.2681 17.1387 10.1182 17.0186 10.9383 16.7983C12.575 14.6595 12.9556 12.0585 12.2931 9.849H12.293Z" fill="currentColor"/><path d="M8.22336 11.0925C8.1855 11.2061 8.14467 11.3173 8.10242 11.4276C8.23182 11.4592 8.36361 11.4855 8.49812 11.5047C8.56679 11.3674 8.29203 10.8865 8.22336 11.0926V11.0925Z" fill="currentColor"/><path d="M12.2061 9.92587C12.2357 9.901 12.2642 9.87535 12.2924 9.84951C12.2863 9.82923 12.2811 9.80868 12.2748 9.78846C12.2061 9.58237 12.0687 10.0633 12.2061 9.92587Z" fill="currentColor"/><path d="M5.35537 8.97171L6.2995 8.34543L5.47527 6.97168L5.16246 7.17919C5.14301 7.33715 5.13184 7.49698 5.13184 7.65855C5.13184 8.12254 5.21098 8.56373 5.35537 8.97171Z" fill="currentColor"/><path d="M5.35543 8.9722C5.21104 8.56423 5.13189 8.12304 5.13189 7.65905C5.13189 7.49748 5.14307 7.33765 5.16252 7.17969L0.465576 10.2953C0.571011 10.8582 0.731101 11.3922 0.942616 11.8993L5.35543 8.9722Z" fill="currentColor"/><path d="M9.32122 7.93297C9.80201 7.93297 10.1454 7.65821 10.1454 7.17742C10.1454 6.69664 9.80201 6.42188 9.32122 6.42188C8.90911 6.42188 8.56567 6.69664 8.56567 7.17742C8.56567 7.65821 8.90911 7.93297 9.32122 7.93297Z" fill="currentColor"/><path d="M12.2379 6.37484L12.7679 7.56744L14.2743 6.89801C15.1531 6.50754 14.6231 5.31494 13.7444 5.70541L12.2379 6.37484Z" fill="currentColor"/><path d="M8.86483 17.7291C6.59379 17.7291 4.32268 16.8646 2.59374 15.1356C-0.86409 11.6778 -0.86409 6.05128 2.59374 2.59339C6.05163 -0.864432 11.678 -0.864497 15.1361 2.59339C18.5939 6.05128 18.5939 11.6778 15.1361 15.1357C13.407 16.8647 11.136 17.7291 8.86489 17.7291L8.86483 17.7291ZM8.86489 1.29142C6.92469 1.29142 4.98449 2.02991 3.50737 3.50697C0.553267 6.46114 0.553267 11.2678 3.50737 14.2219C6.46154 17.1761 11.2683 17.1759 14.2223 14.2219C17.1762 11.2679 17.1759 6.46107 14.2223 3.50697C12.7452 2.02991 10.805 1.29142 8.86489 1.29142Z" fill="currentColor"/><path d="M19.354 20C19.1887 20 19.0234 19.9369 18.8972 19.8108L14.3368 15.2503C14.0845 14.998 14.0845 14.589 14.3368 14.3366C14.5891 14.0844 14.9981 14.0844 15.2505 14.3366L19.8109 18.8971C20.0632 19.1493 20.0632 19.5584 19.8109 19.8108C19.6848 19.9369 19.5194 20 19.3541 20H19.354Z" fill="currentColor"/><path d="M13.7444 8.91135C14.6231 9.30182 15.1531 8.10922 14.2743 7.71875L12.7679 7.04932L12.2379 8.24192L13.7444 8.91135Z" fill="currentColor"/></svg>';
+    let mode = ['bottom', 'sheet'].includes(new URLSearchParams(location.search).get('unc')) ? new URLSearchParams(location.search).get('unc') : 'seq';
+    let store = [], tab = 'unc';
+    const base = {add: UNC.impl.add, promote: UNC.impl.promote};
+    /* Web View Options section, first in the panel */
+    const chips = h('div', {class: 'opts-chips', role: 'radiogroup', 'aria-labelledby': 'ucbTitle'}, ...MODES.map(([v, l]) =>
+      h('button', {class: 'chip', type: 'button', role: 'radio', 'aria-checked': String(v === mode), 'data-unc-mode': v}, h('span', {text: l}), h('i', {class: 'fa-solid fa-check', 'aria-hidden': 'true'}))));
+    const sec = h('div', {class: 'unc-mode-opts'}, h('div', {class: 'opts-sub'}, h('h3', {id: 'ucbTitle', text: 'Unconfirmed Behavior'})), chips);
+    $('#opts .opts-head').after(sec);
+    const navChips = $('#opts [data-opt="bottom"]').parentElement;   /* same chip layout as the other sections */
+    chips.className = navChips.className;
+    function setURL() {
+      const q = new URLSearchParams(location.search);
+      if (mode === 'seq') q.delete('unc'); else q.set('unc', mode);
+      const s = q.toString();
+      try { history.replaceState(null, '', `${location.pathname}${s ? '?' + s : ''}${location.hash}`); } catch (err) { /* sandboxed */ }
+    }
+    /* the top-right button: in Bottom Sheet mode with unconfirmed birds, the waveform icon and a count */
+    function paintBtn() {
+      $$('[data-act="sound-options"]').forEach(b => {
+        const on = mode === 'sheet' && store.length > 0;
+        if (on !== b.classList.contains('unc-btn')) {
+          b.classList.toggle('unc-btn', on);
+          b.replaceChildren(on ? Object.assign(document.createElement('template'), {innerHTML: ICON}).content.firstChild : h('i', {class: 'fa-solid fa-sliders-simple', 'aria-hidden': 'true'}));
+          if (on) b.append(h('span', {class: 'unc-badge'}));
+        }
+        if (on) $('.unc-badge', b).textContent = store.length;
+        b.setAttribute('aria-label', on ? `${store.length} unconfirmed bird${store.length === 1 ? '' : 's'}, Sound ID options` : 'Sound ID options');
+      });
+    }
+    /* the "Sound ID" sheet: Unconfirmed and Options tabs (Figma 32519:15305, 32519:15412) */
+    function sheet(o) {
+      const opts = sheetSoundOptions(SOUND_OPTS)[1];
+      const body = tab === 'unc'
+        ? (store.length ? [h('div', {class: 'ucb-h', text: `${store.length} Unconfirmed Species`}),
+            h('ul', {class: 'ucb-list'}, ...store.map(u => h('li', null, ssRow({name: u.name, conf: u.conf, heard: 'Heard Once'}, {'data-unc': u.name}))))]
+          : [h('p', {class: 'ucb-none', text: 'No unconfirmed species yet.'})])
+        : [opts];
+      return [soundHead('Sound ID'),
+        h('div', {class: 'ucb-tabs', role: 'tablist'}, ...[['unc', 'Unconfirmed'], ['opt', 'Options']].map(([k, l]) =>
+          h('button', {type: 'button', role: 'tab', 'aria-selected': String(tab === k), 'data-ucb-tab': k, text: l}))),
+        h('div', {class: 'sh-scroll'}, ...body)];
+    }
+    const repaintSheet = () => { if (state.sheet === 'sound-options' && mode === 'sheet') $('#sheet').replaceChildren(...sheet()); };
+    function configure() {
+      UNC.impl.pin = mode === 'bottom';
+      UNC.impl.add = mode === 'sheet' ? name => { if (!live) return; store.push({name, conf: UNC.lowBar()}); live.unc = store; paintBtn(); repaintSheet(); } : base.add;
+      UNC.impl.promote = mode === 'sheet' ? () => {
+        if (!live || !store.length) return;
+        const u = store.splice(Math.floor(Math.random() * store.length), 1)[0];
+        paintBtn(); repaintSheet();
+        addLiveSpecies(u.name, {count: 2, conf: 0.45 + Math.random() * 0.3});   /* joins the list as a new result */
+      } : base.promote;
+      /* Always at Bottom: the list follows the newest result, leaving the drawer behind the spectrogram */
+      soundHooks.followOffset = mode === 'bottom' ? () => { const d = $('#slList .unc:not(.unc-out)'); return d && d === $('#slList').lastElementChild ? d.offsetHeight : 0; } : null;
+      soundHooks.optionsSheet = mode === 'sheet' ? sheet : null;
+      paintBtn();
+    }
+    soundHooks.liveStart.push(() => { store = []; paintBtn(); });
+    soundHooks.liveStop.push((L, saved) => { if (mode === 'sheet' && store.length) saved.unconfirmed = store.map(u => ({name: u.name, conf: u.conf})); store = []; paintBtn(); });
+    document.addEventListener('click', e => {
+      const c = e.target.closest('[data-unc-mode]');
+      if (c) {
+        if (c.dataset.uncMode === mode) return;
+        mode = c.dataset.uncMode;
+        $$('[data-unc-mode]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.uncMode === mode)));
+        setURL(); configure();
+        /* each change restarts the live session */
+        if (state.screen === 'sound-live') { if (state.sheet) closeSheet(false, true); endLive(); store = []; startLive(); }
+        return;
+      }
+      const tb = e.target.closest('[data-ucb-tab]');
+      if (tb) { tab = tb.dataset.ucbTab; repaintSheet(); return; }
+      /* opening the sheet from the button starts on Unconfirmed when there are any */
+      if (e.target.closest('[data-act="sound-options"]') && mode === 'sheet') tab = store.length ? 'unc' : 'opt';
+    }, true);
+    configure();
+  })();
+  /* ===================== /UNCONFIRMED BEHAVIOR ===================== */
 
   /* snackbar toast (Figma 29124:71697) */
   let snackT = 0;
@@ -2856,7 +2968,7 @@ button.tile:hover{filter:brightness(.98)}
     'Tufted Titmouse': ['Baeolophus bicolor', 0, 'About the size of a Sparrow', 'Gray, White, Rufous', 'Rounded', 'Medium']
   };
   let miniFor = '';
-  const miniSubject = () => live && live.sp.find(x => x.name === miniFor);
+  const miniSubject = () => live && (live.sp.find(x => x.name === miniFor) || (live.unc || []).map(u => ({count: 1, heard: 'Heard Once', ...u})).find(x => x.name === miniFor));
   function sheetMini(sp) {
     if (!sp) return [];
     const b = SI_BIRDS[sp.name] || {}, f = MG_FACTS[sp.name] || ['', 1, '', '', '', ''];
@@ -2888,9 +3000,10 @@ button.tile:hover{filter:brightness(.98)}
   }
   /* tapping a bird while Sound ID is listening opens its Mini Guide (the session keeps going underneath) */
   document.addEventListener('click', e => {
-    const row = e.target.closest('#slList .ss-row'); if (!row || row.closest('.unc') || !live) return;
+    const row = e.target.closest('#slList .ss-row, .sheet [data-unc]'); if (!row || (row.closest('.unc') && !row.dataset.unc) || !live) return;
     const name = $('.ss-t b', row)?.textContent; if (!name) return;
-    miniFor = name; openSheet('mini');
+    miniFor = name;
+    if (state.sheet) swapSheet(() => { state.sheet = 'mini'; shownSheet = ''; apply(); }); else openSheet('mini');
   });
   function sheetSessionInfo(r) {
     const n = r.sp.length;
@@ -3422,7 +3535,7 @@ button.tile:hover{filter:brightness(.98)}
     layer.classList.toggle('onb', kind === 'onb');
     sh.className = kind === 'onb' ? obClass() : kind === 'g-options' ? 'sheet op' : kind === 'share' ? 'sheet share' : kind === 'alert' ? 'sheet alert' : kind === 'mini' ? 'sheet mguide' : ['session-info', 'species', 'sound-options'].includes(kind) ? 'sheet sound' : 'sheet';
     sh.setAttribute('aria-label', kind === 'onb' ? 'Sound ID onboarding' : kind === 'g-options' ? 'Options' : kind === 'mini' ? 'Quick summary' : kind === 'sound-options' ? 'Sound ID options' : kind === 'session-info' ? 'Session details' : kind === 'species' ? 'Species details' : kind === 'share' ? `Share ${s.name}` : kind === 'edit' ? 'Edit list details' : kind === 'alert' ? `Bird Alert for ${s.name}` : `Add species to ${s.name}`);
-    sh.replaceChildren(...(kind === 'onb' ? obContent() : kind === 'g-options' ? Birds.sheet() : kind === 'edit' ? sheetEdit(s) : kind === 'share' ? sheetShare(s) : kind === 'alert' ? sheetAlert(s) : kind === 'session-info' ? sheetSessionInfo(s) : kind === 'species' ? sheetSpecies(s) : kind === 'sound-options' ? sheetSoundOptions(s) : kind === 'mini' ? sheetMini(s) : sheetAdd(s)));
+    sh.replaceChildren(...(kind === 'onb' ? obContent() : kind === 'g-options' ? Birds.sheet() : kind === 'edit' ? sheetEdit(s) : kind === 'share' ? sheetShare(s) : kind === 'alert' ? sheetAlert(s) : kind === 'session-info' ? sheetSessionInfo(s) : kind === 'species' ? sheetSpecies(s) : kind === 'sound-options' ? (soundHooks.optionsSheet ? soundHooks.optionsSheet(s) : sheetSoundOptions(s)) : kind === 'mini' ? sheetMini(s) : sheetAdd(s)));
     if (kind === 'add' || kind === 'new') renderAsList();
     const wasHidden = layer.hidden;
     layer.hidden = false;
@@ -3437,6 +3550,8 @@ button.tile:hover{filter:brightness(.98)}
     if (yr) { siYear = yr.dataset.siYear; renderSoundIds(); return; }
     const ses = e.target.closest('[data-session]');
     if (ses) { Object.assign(state, {screen: 'sound-session', session: ses.dataset.session, match: '', sheet: ''}); apply(); return; }
+    const uRow = e.target.closest('#ssList .ss-row[data-unc-i]');
+    if (uRow) { state.match = 'u' + uRow.dataset.uncI; openSheet('species'); return; }
     const spRow = e.target.closest('.ss-row[data-sp]');
     if (spRow) { state.match = spRow.dataset.sp; openSheet('species'); return; }
     const open = e.target.closest('[data-open]');
@@ -4415,7 +4530,7 @@ button.tile:hover{filter:brightness(.98)}
   })();
 
   if (state.sheet === 'onb') { state.screen = 'home'; state.sheet = ''; apply(); startOnboarding(); }
-  showArt(Math.floor(Math.random() * HOME_ART.length), false);   /* each visit opens on a random artist-series design */
+  showArt(HOME_ART.findIndex(a => a.slug === 'painted-bunting'), false);   /* each visit opens on the Painted Bunting design */
   apply();
   loadSpecies();
 })();
