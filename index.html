@@ -722,6 +722,7 @@ button.tile:hover{filter:brightness(.98)}
   --ui-primary:#ddecc6;
   --ui-primary-id:#bbdef1;
   --ui-id-accent:#27566d;
+  --spec-img:url("https://media.audubon.org/2026-12/spectrogram-dark.png");
   --ui-subtle-border:rgba(255,255,255,.4);--ui-subtle-border-accent:rgba(255,255,255,.2);--ui-subtle-border-ui:rgba(255,255,255,.05);--icons-azure-background:#1d3571;--icons-azure-foreground:#bbdef1;--icons-neutral-foreground:#f2f4f7;--button-text:#f7f7f7;--ui-navbar-button-fill:rgba(60,68,88,.45);--shadow-nice:0 4px 14px rgba(0,0,0,.3);--icons-purple-background:#593b6b;--icons-purple-foreground:#eadbe7;--purple:#c9a6dc;--ui-id-muted:#22344a;--spec-img:url("https://media.audubon.org/2026-12/spectrogram-dark.png");
   --ui-focus-background-accent:rgba(53,62,81,.6);--shadow-nav:0 4px 40px rgba(0,0,0,.7);--toast-bg:rgba(247,247,247,.95);--toast-fg:#161b26;
   --icons-green-background:#00705c;--icons-green-foreground:#ddecc6;--icons-yellow-background:#a66402;--icons-yellow-foreground:#fef1c2;--icons-red-background:#9f1601;--icons-red-foreground:#fecac2;--ui-danger:#fea79a;--ui-danger-accent:#c51b01;--scrim-45:rgba(0,0,0,.55);--sheet-shadow:0 -2px 8px rgba(0,0,0,.5);color-scheme:dark;--scrim-20:rgba(0,0,0,.35);--button-ghost:#5b6273}
@@ -2755,8 +2756,7 @@ button.tile:hover{filter:brightness(.98)}
         paintBtn(); repaintSheet();
         addLiveSpecies(u.name, {count: 2, conf: 0.45 + Math.random() * 0.3});   /* joins the list as a new result */
       } : base.promote;
-      /* Always at Bottom: the list follows the newest result, leaving the drawer behind the spectrogram */
-      soundHooks.followOffset = mode === 'bottom' ? () => { const d = $('#slList .unc:not(.unc-out)'); return d && d === $('#slList').lastElementChild ? d.offsetHeight : 0; } : null;
+      /* Always at Bottom: the drawer is simply the last row; the list follows to the very end, so it stays in view above the spectrogram */
       soundHooks.optionsSheet = mode === 'sheet' ? sheet : null;
       paintBtn();
     }
