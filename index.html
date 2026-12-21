@@ -4774,7 +4774,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
     /* game tuning: every number that shapes a round lives here */
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const TUNE = {
-      birds: level => Math.min(level + 1, 16),                     /* level 1 = 2 bubbles, one more each level */
+      birds: level => Math.min(level + 1, 50),                     /* level 1 = 2 bubbles, one more each level */
       size: n => clamp(128 * n ** -0.22, 52, 130),                 /* average bubble width: 2 → 109px, 5 → 90px, 10 → 77px, 16 → 70px */
       sizeJitter: 0.15,                                            /* each bubble is up to 15% bigger or smaller than that */
       riseSec: level => Math.max(6, 17 * 0.92 ** (level - 1)),     /* seconds to float up the screen: 17s at level 1, 12s at 5, 8s at 10, 6s from 14 */
