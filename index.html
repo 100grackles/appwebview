@@ -1963,7 +1963,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
   scroller.addEventListener('scroll', onScroll, {passive: true});
 
   /* ================= web view options (kept in the URL, so a link opens the same view) ================= */
-  const DEFAULTS = {bottom: 'liquid', top: 'updated', theme: 'light', bg: '', screen: 'home', list: '', sheet: '', nolists: '', birdathon: '', msid: '', session: '', match: '', tab: 'likely', bird: '', fam: '', view: 'list', month: '', sort: 'alpha', glist: '', bbstart: '10', bbans: '', dcreveal: ''};
+  const DEFAULTS = {bottom: 'liquid', top: 'updated', theme: 'light', bg: '', screen: 'home', list: '', sheet: '', nolists: '', birdathon: '', msid: '', session: '', match: '', tab: 'likely', bird: '', fam: '', view: 'list', month: '', sort: 'alpha', glist: '', bbstart: '1', bbans: '', dcreveal: ''};
   const games = {};   /* the sidebar's games (see GAMES below), by screen */
   const state = Object.assign({}, DEFAULTS);
   const params = new URLSearchParams(location.search);
@@ -1980,7 +1980,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
   if (params.get('birdathon') === '1') state.birdathon = '1';
   if (params.get('msid') === '1') state.msid = '1';
   /* Games */
-  if (['10', '35', '75'].includes(params.get('bbstart'))) state.bbstart = params.get('bbstart');
+  if (['1', '10', '35', '75'].includes(params.get('bbstart'))) state.bbstart = params.get('bbstart');
   if (params.get('bbans') === '1') state.bbans = '1';
   if (params.get('dcreveal') === '1') state.dcreveal = '1';
   /* Birds section */
@@ -4689,7 +4689,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
     const chipClass = $('#opts [data-opt="bottom"]').parentElement.className;
     const sec = h('div', {class: 'game-opts'},
       h('div', {class: 'opts-sub'}, h('h3', {id: 'bbLvTitle', text: 'Start at Level'})),
-      h('div', {class: chipClass, role: 'radiogroup', 'aria-labelledby': 'bbLvTitle'}, chip('data-bb-start', '10', 'Level 10'), chip('data-bb-start', '35', 'Level 35'), chip('data-bb-start', '75', 'Level 75 (Max)')),
+      h('div', {class: chipClass, role: 'radiogroup', 'aria-labelledby': 'bbLvTitle'}, chip('data-bb-start', '1', 'Level 1'), chip('data-bb-start', '10', 'Level 10'), chip('data-bb-start', '35', 'Level 35'), chip('data-bb-start', '75', 'Level 75 (Max)')),
       h('div', {class: 'opts-row'},
         h('span', {class: 'lbl', id: 'bbAnsLbl'}, 'Show the Answer', h('small', {text: 'Rings the right bubble, for demos'})),
         h('button', {class: 'switch', type: 'button', role: 'switch', 'aria-checked': 'false', 'aria-labelledby': 'bbAnsLbl', id: 'bbAnsSwitch'}, h('span'))));
