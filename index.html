@@ -1124,27 +1124,13 @@ button.tile:hover{filter:brightness(.98)}
 .bb-intro .bb-fs{padding-top:158px}
 .bb-dock{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;padding:60px 20px 40px;border-radius:14px 14px 0 0;background:linear-gradient(to bottom,var(--ui-background-transparent),var(--ui-background))}
 .bb-play{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.bb-bub{position:absolute;left:0;top:0;padding:0;border-radius:50%;will-change:transform;-webkit-tap-highlight-color:transparent}
-.bb-bub:focus-visible{outline-offset:4px}
-.bb-bub-in{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:50%;transition:transform .1s,opacity .25s}
-.bb-bub-in::before,.bb-ct-ph::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(247,247,247,.1);pointer-events:none}
-.bb-bub-in img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
-.bb-bub-in::after,.bb-ct-ph::after{content:"";position:absolute;left:0;top:0;width:100%;height:77.5%;pointer-events:none;
+.bb-field{position:absolute;left:0;top:0;display:block;width:390px;height:844px;border-radius:50px;touch-action:none;-webkit-tap-highlight-color:transparent}
+.bb-field:focus-visible{outline-offset:-3px}
+.bb-field.bub-focus:focus-visible{outline:none}   
+.bb-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bb-ct-ph::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(247,247,247,.1);pointer-events:none}
+.bb-ct-ph::after{content:"";position:absolute;left:0;top:0;width:100%;height:77.5%;pointer-events:none;
   background:url("data:image/svg+xml,%3Csvg width='120' height='93' viewBox='0 0 120 93' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cellipse cx='60' cy='40' rx='67' ry='53' fill='url(%23g)' fill-opacity='0.1'/%3E%3Cdefs%3E%3CradialGradient id='g' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='translate(53.9775 93) rotate(-90) scale(53.5955 67.7528)'%3E%3Cstop stop-color='white'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-@media (hover:hover){.bb-bub:hover .bb-bub-in{transform:scale(1.05)}}
-.bb-bub::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--ring,#fff);opacity:0;pointer-events:none}
-.bb-bub.is-popped{pointer-events:none}
-.bb-bub.is-popped .bb-bub-in{animation:bb-pop .11s cubic-bezier(.2,.7,.4,1) forwards}
-.bb-bub.is-popped::before{animation:bb-ring .2s cubic-bezier(.2,.7,.4,1) forwards}
-.bb-bub.is-ok{--ring:var(--green-500)}
-.bb-bub.is-no{--ring:var(--red)}
-@keyframes bb-pop{to{transform:scale(1.3);opacity:0}}
-@keyframes bb-ring{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
-.bb-bub.is-leave{pointer-events:none}
-.bb-bub.is-leave .bb-bub-in{opacity:0;transform:scale(.85)}
-.bb-bub.is-reveal .bb-bub-in{box-shadow:0 0 0 4px var(--green-500);animation:bb-reveal .55s ease-in-out 3}
-@keyframes bb-reveal{50%{transform:scale(1.12)}}
-.bb-play.show-ans .bb-bub.is-ans .bb-bub-in{box-shadow:0 0 0 3px var(--yellow-500)}
 .bb-ct{position:absolute;left:50%;top:125px;z-index:9;display:flex;align-items:center;gap:7px;max-width:350px;margin:0;padding:5px 11px 5px 5px;border-radius:68px;background:var(--ui-focus-background);
   box-shadow:var(--shadow-nice),0 4px 20px rgba(101,50,50,.04);font-size:16px;line-height:21px;letter-spacing:.16px;color:var(--ui-foreground);white-space:nowrap;transform:translateX(-50%);animation:bb-ct-in .2s cubic-bezier(.2,1.3,.4,1) both}
 .bb-ct.is-out{animation:bb-ct-out .14s ease-in both}
@@ -1467,7 +1453,8 @@ svg.dc-ic{display:block;width:1em;height:1em}
         </section>
         <!-- Bubble Birds Start (Figma 32584:93843, with the Correct toast 32584:93976) -->
         <section class="bb-v bb-game" data-bb="game" aria-label="Pop the bubble of the bird you hear" hidden>
-          <div class="bb-play" id="bbPlay"></div>
+          <div class="bb-play" id="bbPlay"><canvas class="bb-field" id="bbField" width="390" height="844" tabindex="0" role="application" aria-label="Bubbles. Arrow keys or Tab pick a bubble, Enter pops it."></canvas></div>
+          <p class="bb-sr" id="bbSay" aria-live="polite"></p>
           <p class="bb-ct" id="bbCt" role="status" hidden></p>
         </section>
         <!-- Game over (Figma "Decoy Finish All" 32584:94087) -->
@@ -1982,7 +1969,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
   scroller.addEventListener('scroll', onScroll, {passive: true});
 
   /* ================= web view options (kept in the URL, so a link opens the same view) ================= */
-  const DEFAULTS = {bottom: 'liquid', top: 'updated', theme: 'light', bg: '', screen: 'home', list: '', sheet: '', nolists: '', birdathon: '', msid: '', session: '', match: '', tab: 'likely', bird: '', fam: '', view: 'list', month: '', sort: 'alpha', glist: '', bbstart: '1', bbans: '', dcreveal: ''};
+  const DEFAULTS = {bottom: 'liquid', top: 'updated', theme: 'light', bg: '', screen: 'home', list: '', sheet: '', nolists: '', birdathon: '', msid: '', session: '', match: '', tab: 'likely', bird: '', fam: '', view: 'list', month: '', sort: 'alpha', glist: '', bbstart: '10', bbans: '', dcreveal: ''};
   const games = {};   /* the sidebar's games (see GAMES below), by screen */
   const state = Object.assign({}, DEFAULTS);
   const params = new URLSearchParams(location.search);
@@ -1999,7 +1986,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
   if (params.get('birdathon') === '1') state.birdathon = '1';
   if (params.get('msid') === '1') state.msid = '1';
   /* Games */
-  if (['1', '5', '10'].includes(params.get('bbstart'))) state.bbstart = params.get('bbstart');
+  if (['10', '35', '75'].includes(params.get('bbstart'))) state.bbstart = params.get('bbstart');
   if (params.get('bbans') === '1') state.bbans = '1';
   if (params.get('dcreveal') === '1') state.dcreveal = '1';
   /* Birds section */
@@ -4774,12 +4761,14 @@ svg.dc-ic{display:block;width:1em;height:1em}
     /* game tuning: every number that shapes a round lives here */
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const TUNE = {
-      birds: level => Math.min(level + 1, 50),                     /* level 1 = 2 bubbles, one more each level */
-      size: n => clamp(128 * n ** -0.22, 52, 130),                 /* average bubble width: 2 → 109px, 5 → 90px, 10 → 77px, 16 → 70px */
+      maxOnScreen: 75,                                             /* the most bubbles a round puts on screen */
+      birds: level => Math.min(level + 1, TUNE.maxOnScreen),       /* level 1 = 2 bubbles, one more each level, 75 from level 74 */
+      size: n => clamp(Math.min(128 * n ** -0.22, 370 / Math.sqrt(n)), 40, 130),   /* average bubble width: 2 → 109px, 5 → 90px, 10 → 77px, 16 → 70px, 40 → 57px;
+                                                                      past ~45 bubbles it shrinks so they all fit the screen: 60 → 48px, 75 → 43px */
       sizeJitter: 0.15,                                            /* each bubble is up to 15% bigger or smaller than that */
       riseSec: level => Math.max(6, 17 * 0.92 ** (level - 1)),     /* seconds to float up the screen: 17s at level 1, 12s at 5, 8s at 10, 6s from 14 */
       speedJitter: 0.12,                                           /* each bubble up to 12% faster or slower */
-      stagger: n => clamp(5.5 / n, 0.4, 1.2),                      /* seconds between bubbles coming up */
+      stagger: n => clamp(5.5 / n, 0.07, 1.2),                     /* seconds between bubbles coming up: a round arrives within ~5.5s, so even 75 share the screen */
       pool: level => 40 + 20 * level,                              /* answers and decoys come from the N best-known species */
       callGap: 900                                                 /* pause before the call repeats (ms) */
     };
@@ -4787,16 +4776,37 @@ svg.dc-ic{display:block;width:1em;height:1em}
     const rnd = (a, b) => a + Math.random() * (b - a);
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const fa = name => h('i', {class: `fa-solid fa-${name}`, 'aria-hidden': 'true'});
-    const rootEl = $('#bbRoot'), play = $('#bbPlay'), title = $('#bbTitle'), callBtn = $('#bbCall'), favBtn = $('#bbFav'), ct = $('#bbCt'), res = $('#bbRes'), startBtn = $('#bbStart');
+    const rootEl = $('#bbRoot'), title = $('#bbTitle'), callBtn = $('#bbCall'), favBtn = $('#bbFav'), ct = $('#bbCt'), res = $('#bbRes'), startBtn = $('#bbStart');
     const DEPTH = {intro: 0, game: 1, over: 2};
     let sub = 'intro';
+
+    /* ---------- the playing field: one canvas at the screen's real pixel density ---------- */
+    /* Its backing store matches the device pixels the phone covers on screen (devicePixelRatio × the phone's fit scale),
+       so bubbles stay sharp on Retina and other high-density screens at any window size or browser zoom. */
+    const field = $('#bbField'), fx = field.getContext('2d'), bubSay = $('#bbSay');
+    let ratio = 0, kx = 1, ky = 1, spriteGen = 0;
+    function sizeField() {
+      const s = (device.getBoundingClientRect().width / W) || 1;   /* the phone's fit scale */
+      const r = clamp((window.devicePixelRatio || 1) * s, 0.5, 4);
+      if (Math.abs(r - ratio) < 0.001) return;
+      ratio = r;
+      field.width = Math.round(W * r);
+      field.height = Math.round(H * r);
+      kx = field.width / W; ky = field.height / H;
+      spriteGen++;   /* bubble sprites redraw at the new density */
+    }
+    addEventListener('resize', () => requestAnimationFrame(sizeField));
+    (function watchDensity() {   /* moving the window to a screen with another pixel density, or zooming, re-sizes the canvas */
+      try { matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener('change', () => { sizeField(); watchDensity(); }, {once: true}); }
+      catch (err) { /* older browsers: the resize event still refits */ }
+    })();
 
     /* ---------- Web View Options: Start at Level, Show the Answer ---------- */
     const chip = (attr, val, label) => h('button', {class: 'chip', type: 'button', role: 'radio', 'aria-checked': 'false', [attr]: val}, h('span', {text: label}), h('i', {class: 'fa-solid fa-check', 'aria-hidden': 'true'}));
     const chipClass = $('#opts [data-opt="bottom"]').parentElement.className;
     const sec = h('div', {class: 'game-opts'},
       h('div', {class: 'opts-sub'}, h('h3', {id: 'bbLvTitle', text: 'Start at Level'})),
-      h('div', {class: chipClass, role: 'radiogroup', 'aria-labelledby': 'bbLvTitle'}, chip('data-bb-start', '1', 'Level 1'), chip('data-bb-start', '5', 'Level 5'), chip('data-bb-start', '10', 'Level 10')),
+      h('div', {class: chipClass, role: 'radiogroup', 'aria-labelledby': 'bbLvTitle'}, chip('data-bb-start', '10', 'Level 10'), chip('data-bb-start', '35', 'Level 35'), chip('data-bb-start', '75', 'Level 75 (Max)')),
       h('div', {class: 'opts-row'},
         h('span', {class: 'lbl', id: 'bbAnsLbl'}, 'Show the Answer', h('small', {text: 'Rings the right bubble, for demos'})),
         h('button', {class: 'switch', type: 'button', role: 'switch', 'aria-checked': 'false', 'aria-labelledby': 'bbAnsLbl', id: 'bbAnsSwitch'}, h('span'))));
@@ -4804,7 +4814,6 @@ svg.dc-ic{display:block;width:1em;height:1em}
     function paintOpts() {
       $$('[data-bb-start]', sec).forEach(c => c.setAttribute('aria-checked', String(c.dataset.bbStart === state.bbstart)));
       $('#bbAnsSwitch').setAttribute('aria-checked', String(!!state.bbans));
-      play.classList.toggle('show-ans', !!state.bbans);
     }
     sec.addEventListener('click', e => {
       const lv = e.target.closest('[data-bb-start]');
@@ -4923,11 +4932,13 @@ svg.dc-ic{display:block;width:1em;height:1em}
     });
 
     /* ---------- picking and loading a round ---------- */
+    /* resolves with the image, decoded, so the canvas can draw it at once; one that fails or is slow still comes back (the canvas draws it if it arrives later) */
     const loadImg = url => new Promise(ok => {
       const im = new Image();
-      const t = setTimeout(() => ok(false), 3500);
-      im.onload = () => { clearTimeout(t); ok(true); };
-      im.onerror = () => { clearTimeout(t); ok(false); };
+      im.decoding = 'async';
+      const t = setTimeout(() => ok(im), 3500);
+      im.onload = () => { clearTimeout(t); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); };
+      im.onerror = () => { clearTimeout(t); ok(im); };
       im.src = url;
     });
     const loadSound = url => new Promise(ok => {
@@ -4951,7 +4962,8 @@ svg.dc-ic{display:block;width:1em;height:1em}
     async function prepare(level, used) {
       let r = pickRound(level, used);
       for (let tries = 0; tries < 3; tries++) {
-        const [okSound] = await Promise.all([loadSound(r.answer.sound), ...r.birds.map(b => loadImg(b.photo))]);
+        const [okSound, ...imgs] = await Promise.all([loadSound(r.answer.sound), ...r.birds.map(b => loadImg(b.photo))]);
+        r.imgs = new Map(r.birds.map((b, k) => [b, imgs[k]]));
         if (okSound) return r;
         used = new Set([...used, r.answer.id]);
         r = pickRound(level, used);
@@ -4979,6 +4991,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
       if (!loaded) { say(failed ? 'Bird photos and sounds couldn’t load from the Audubon API.' : 'Still loading the birds…'); return; }
       unlock();
       stopGame();
+      sizeField();
       const level = +state.bbstart;
       game = {level, used: new Set(), popped: [], defeat: null, round: null, next: null, raf: 0, last: 0, paused: false, timers: []};
       show('game');
@@ -4996,7 +5009,9 @@ svg.dc-ic{display:block;width:1em;height:1em}
       cancelAnimationFrame(game.raf);
       game.timers.forEach(clearTimeout);
       game = null;
-      play.replaceChildren();
+      focusB = hovered = null;
+      field.style.cursor = '';
+      clearField();
       hideCorrect(true);
     }
     const later = (ms, fn) => { const g = game; if (g) g.timers.push(setTimeout(() => { if (game === g) fn(); }, ms)); };
@@ -5022,12 +5037,12 @@ svg.dc-ic{display:block;width:1em;height:1em}
           }));
           if (score > best) { best = score; x0 = x; }
         }
-        const el = h('button', {class: bird === r.answer ? 'bb-bub is-ans' : 'bb-bub', type: 'button', 'aria-label': `Bubble ${k + 1} of ${n}`, style: `width:${size}px;height:${size}px`},
-          h('span', {class: 'bb-bub-in'}, h('img', {src: bird.photo, alt: '', draggable: 'false'})));
-        bubbles.push({bird, el, size, x0, y: H + 6, v, amp, per: rnd(3.5, 6), ph: rnd(0, Math.PI * 2), delay, born: false, done: false});
+        bubbles.push({bird, k, ans: bird === r.answer, img: r.imgs ? r.imgs.get(bird) : null,
+          size, x0, x: x0, y: H + 6, v, amp, per: rnd(3.5, 6), ph: rnd(0, Math.PI * 2), delay, born: false, done: false, hov: 0});
       });
       Object.assign(r, {bubbles, t: 0, over: false});
       g.round = r;
+      focusB = hovered = null;
       const up = r.level !== g.level;
       g.level = r.level;
       paintLevel(up);
@@ -5037,6 +5052,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
       cancelAnimationFrame(g.raf);
       g.raf = requestAnimationFrame(tick);
     }
+    /* every frame: move the bubbles (unless the round is frozen or the page hidden), then draw them; animations keep running while frozen */
     function tick(now) {
       const g = game;
       if (!g) return;
@@ -5044,52 +5060,209 @@ svg.dc-ic{display:block;width:1em;height:1em}
       const dt = Math.min(0.05, (now - g.last) / 1000);
       g.last = now;
       const r = g.round;
-      if (!r || g.paused || r.frozen) return;
+      if (r && !g.paused && !r.frozen) move(r, dt);
+      draw(r, now, dt);
+    }
+    function move(r, dt) {
       r.t += dt;
       for (const b of r.bubbles) {
         if (b.done) continue;
-        if (!b.born) { if (r.over || r.t < b.delay) continue; b.born = true; play.append(b.el); }   /* none come up once the round is decided */
+        if (!b.born) { if (r.over || r.t < b.delay) continue; b.born = true; }   /* none come up once the round is decided */
         b.y -= b.v * dt;
-        const x = b.x0 + b.amp * Math.sin((r.t - b.delay) * 2 * Math.PI / b.per + b.ph);
-        b.el.style.transform = `translate3d(${x.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
+        b.x = b.x0 + b.amp * Math.sin((r.t - b.delay) * 2 * Math.PI / b.per + b.ph);
         if (b.y + b.size < EXIT_Y) {
           b.done = true;
-          b.el.remove();
+          if (b === focusB) focusB = null;
           if (b.bird === r.answer && !r.over) lose('timeout');   /* waited too long */
         }
       }
     }
-    function pop(el) {
+    const tappable = b => b.born && !b.done && !b.leaveAt;
+    const hoverScale = b => 1 + 0.05 * EASE(b.hov);
+    function pop(b) {
       const r = game && game.round;
-      if (!r || r.over || r.frozen) return;
-      const b = r.bubbles.find(x => x.el === el);
-      if (!b || b.done) return;
+      if (!r || r.over || r.frozen || !b || !tappable(b)) return;
       b.done = true;
-      const ok = b.bird === r.answer;
-      el.classList.add('is-popped', ok ? 'is-ok' : 'is-no');
-      setTimeout(() => el.remove(), 220);
-      if (ok) win(); else lose('wrong', b);
+      b.ok = b.bird === r.answer;
+      Object.assign(b, {popAt: performance.now(), from: hoverScale(b)});
+      if (b.ok) win(); else lose('wrong', b);
     }
-    play.addEventListener('pointerdown', e => {
-      const el = e.target.closest('.bb-bub');
-      if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
+
+    /* ---------- pointer and keyboard on the canvas ---------- */
+    let hovered = null, pointer = null, focusB = null, kbd = false;
+    function toStage(e) {   /* window coordinates → the phone's 390×844 space, whatever its fit scale */
+      const rc = field.getBoundingClientRect();
+      return {x: (e.clientX - rc.left) * W / rc.width, y: (e.clientY - rc.top) * H / rc.height};
+    }
+    function hitTest(r, x, y) {   /* the topmost bubble under a point: the last drawn wins */
+      for (let i = r.bubbles.length - 1; i >= 0; i--) {
+        const b = r.bubbles[i];
+        if (!tappable(b)) continue;
+        const rad = b.size / 2, hr = rad * hoverScale(b);
+        if ((x - b.x - rad) ** 2 + (y - b.y - rad) ** 2 <= hr * hr) return b;
+      }
+      return null;
+    }
+    field.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      kbd = false;
+      const r = game && game.round, p = toStage(e), b = r && hitTest(r, p.x, p.y);
+      if (!b) return;
       e.preventDefault();
-      pop(el);
+      pop(b);
     });
-    play.addEventListener('click', e => { const el = e.target.closest('.bb-bub'); if (el && e.detail === 0) pop(el); });   /* keyboard */
+    field.addEventListener('pointermove', e => { pointer = e.pointerType === 'mouse' ? toStage(e) : null; });
+    field.addEventListener('pointerleave', () => { pointer = null; });
+    /* the keyboard: Tab (and the arrow keys) step through the bubbles in the order they came up, Enter or Space pops */
+    function focusBubble(b, r) { focusB = b; bubSay.textContent = `Bubble ${b.k + 1} of ${r.bubbles.length}`; }
+    field.addEventListener('focus', e => {
+      try { kbd = field.matches(':focus-visible'); } catch (err) { kbd = true; }
+      const r = game && game.round, live = r ? r.bubbles.filter(tappable) : [];
+      if (!kbd || !live.length) return;
+      const fromAfter = e.relatedTarget && (field.compareDocumentPosition(e.relatedTarget) & Node.DOCUMENT_POSITION_FOLLOWING);
+      focusBubble(fromAfter ? live[live.length - 1] : live[0], r);   /* Shift+Tab in from the top bar lands on the last bubble */
+    });
+    field.addEventListener('blur', () => { focusB = null; });
+    field.addEventListener('keydown', e => {
+      const r = game && game.round;
+      if (!r || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (focusB && tappable(focusB)) { e.preventDefault(); pop(focusB); }
+        return;
+      }
+      const tab = e.key === 'Tab', fwd = tab ? !e.shiftKey : e.key === 'ArrowRight' || e.key === 'ArrowDown';
+      if (!tab && !fwd && e.key !== 'ArrowLeft' && e.key !== 'ArrowUp') return;
+      const live = r.bubbles.filter(tappable), k = live.indexOf(focusB);
+      const next = k < 0 ? (fwd ? 0 : live.length - 1) : k + (fwd ? 1 : -1);
+      if (tab && (next < 0 || next >= live.length)) { focusB = null; return; }   /* past the last bubble, Tab moves on */
+      if (!live.length) return;
+      e.preventDefault();
+      kbd = true;
+      focusBubble(live[(next + live.length) % live.length], r);
+    });
+
+    /* ---------- drawing ---------- */
+    const TAU = Math.PI * 2;
+    const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)'), hoverMQ = matchMedia('(hover: hover)');
+    /* the CSS timing curves, so the canvas moves as the CSS bubbles did */
+    function bezier(x1, y1, x2, y2) {
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t;
+      return x => {
+        if (!(x > 0)) return 0;
+        if (x >= 1) return 1;
+        let lo = 0, hi = 1, t = x;
+        for (let i = 0; i < 18; i++) { if (X(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+        return Y(t);
+      };
+    }
+    const EASE = bezier(.25, .1, .25, 1),   /* CSS "ease": hover and leave */
+      EASE_IO = bezier(.42, 0, .58, 1),     /* "ease-in-out": the reveal pulse */
+      POP = bezier(.2, .7, .4, 1);          /* the pop and its ring */
+    const tokens = {};
+    function readTokens() {   /* ring colors come from the app tokens */
+      const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+      const muted = v('--ui-background-muted');
+      if (muted !== tokens.muted) spriteGen++;   /* a photo that didn't load shows this fill, which follows the theme */
+      Object.assign(tokens, {ok: v('--green-500'), no: v('--red'), ans: v('--yellow-500'), focus: v('--ui-primary-id'), muted});
+    }
+    new MutationObserver(readTokens).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});   /* dark mode switches the ring colors and the empty-photo fill */
+    function clearField() { fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, field.width, field.height); }
+
+    /* each bubble is drawn once into a sprite at device pixels: the photo cropped to a circle (object-fit: cover),
+       the "Ellipse 56" sheen, then the 1px stroke. Each frame is then a single drawImage per bubble, which keeps 75 smooth. */
+    function spriteOf(b) {
+      const img = b.img, real = !!(img && img.complete && img.naturalWidth);
+      if (b.sprite && b.spriteGen === spriteGen && b.spriteReal === real) return b.sprite;
+      const s = b.size, r = s / 2, px = Math.max(1, Math.ceil(s * ratio));
+      const c = document.createElement('canvas');
+      c.width = c.height = px;
+      const g = c.getContext('2d');
+      g.scale(px / s, px / s);
+      g.beginPath(); g.arc(r, r, r, 0, TAU); g.clip();
+      if (real) {
+        const f = Math.max(s / img.naturalWidth, s / img.naturalHeight), w = img.naturalWidth * f, hh = img.naturalHeight * f;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, (s - w) / 2, (s - hh) / 2, w, hh);
+      } else { g.fillStyle = tokens.muted; g.fillRect(0, 0, s, s); }
+      /* the sheen: the SVG's 120×93 box over the top 77.5% of the bubble, its ellipse filled with the same radial gradient */
+      g.save();
+      g.scale(s / 120, s / 120);
+      g.beginPath(); g.ellipse(60, 40, 67, 53, 0, 0, TAU);
+      g.translate(53.9775, 93); g.rotate(-Math.PI / 2); g.scale(53.5955, 67.7528);   /* the gradientTransform */
+      const sheen = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      sheen.addColorStop(0, 'rgba(255,255,255,.1)'); sheen.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = sheen; g.fill();
+      g.restore();
+      g.beginPath(); g.arc(r, r, r - .5, 0, TAU);   /* Figma stroke: 1px #f7f7f7 at 10%, inside the edge */
+      g.lineWidth = 1; g.strokeStyle = 'rgba(247,247,247,.1)'; g.stroke();
+      Object.assign(b, {sprite: c, spriteGen, spriteReal: real});
+      return c;
+    }
+    function ring(cx, cy, r, w, color, a) {
+      fx.globalAlpha = a; fx.lineWidth = w; fx.strokeStyle = color;
+      fx.beginPath(); fx.arc(cx, cy, r, 0, TAU); fx.stroke();
+    }
+    function draw(r, now, dt) {
+      clearField();
+      if (!r) return;
+      fx.setTransform(kx, 0, 0, ky, 0, 0);   /* draw in the phone's CSS pixels; the transform maps them to device pixels */
+      const still = reduceMQ.matches;
+      const over = pointer && hoverMQ.matches ? hitTest(r, pointer.x, pointer.y) : null;
+      if (over !== hovered) { hovered = over; field.style.cursor = over ? 'pointer' : ''; }
+      const focused = kbd && focusB && tappable(focusB) && document.activeElement === field ? focusB : null;
+      field.classList.toggle('bub-focus', !!focused);
+      for (const b of r.bubbles) {
+        if (!b.born || (b.done && !b.popAt)) continue;
+        const to = b === hovered ? 1 : 0;   /* hover: grow to 1.05 over .1s */
+        b.hov = still ? to : to ? Math.min(1, b.hov + dt / .1) : Math.max(0, b.hov - dt / .1);
+        paint(b, now, still, b === focused);
+      }
+      fx.globalAlpha = 1;
+    }
+    function paint(b, now, still, focused) {
+      const rad = b.size / 2, cx = b.x + rad, cy = b.y + rad;
+      let scale = hoverScale(b), alpha = 1, ringS = 0, ringA = 0;
+      if (b.leaveAt) {   /* after a right answer the others fade out over .25s and shrink to .85 over .1s */
+        const t = still ? 1 : Math.max(0, now - b.leaveAt) / 1000;
+        alpha = 1 - EASE(t / .25);
+        scale = b.from + (.85 - b.from) * EASE(t / .1);
+      } else if (b.popAt) {   /* a popped bubble swells to 1.3 and fades in .11s while its ring bursts to 1.6 in .2s; gone at .22s */
+        const t = Math.max(0, now - b.popAt) / 1000;
+        if (t >= .22) return;
+        scale = b.from;
+        if (!still) {
+          const p = POP(t / .11), q = POP(t / .2);
+          scale += (1.3 - b.from) * p; alpha = 1 - p;
+          ringS = 1 + .6 * q; ringA = .95 * (1 - q);
+        }
+      } else if (b.revealAt && !still) {   /* after a wrong pop, the right bubble pulses to 1.12 three times, .55s each */
+        const t = Math.max(0, now - b.revealAt) / 550;
+        if (t < 3) { const f = t % 1, base = scale; scale = f < .5 ? base + (1.12 - base) * EASE_IO(f * 2) : 1.12 + (base - 1.12) * EASE_IO(f * 2 - 1); }
+      }
+      if (ringA > 0) ring(cx, cy, (rad - 1.5) * ringS, 3 * ringS, b.ok ? tokens.ok : tokens.no, ringA);
+      if (alpha > 0) {
+        /* the halo outside the photo: yellow 3px with Show the Answer, green 4px on a revealed answer (yellow wins) */
+        const halo = state.bbans && b.ans ? [3, tokens.ans] : b.revealAt ? [4, tokens.ok] : null;
+        if (halo) ring(cx, cy, (rad + halo[0] / 2) * scale, halo[0] * scale, halo[1], alpha);
+        const d = b.size * scale;
+        fx.globalAlpha = alpha;
+        fx.drawImage(spriteOf(b), cx - d / 2, cy - d / 2, d, d);
+      }
+      if (focused) ring(cx, cy, rad + 5.5, 3, tokens.focus, 1);   /* the keyboard focus outline: 3px, 4px out */
+    }
 
     function win() {
-      const g = game, r = g.round;
+      const g = game, r = g.round, now = performance.now();
       r.over = true;
       hush();
       sfx('happy');
       g.popped.unshift({bird: r.answer, level: r.level});
-      r.bubbles.forEach(b => { if (!b.done && b.el.isConnected) b.el.classList.add('is-leave'); });
+      r.bubbles.forEach(b => { if (b.born && !b.done) Object.assign(b, {leaveAt: now, from: hoverScale(b)}); });
       showCorrect(r.answer);
       later(1300, async () => {
         const next = await g.next;
         if (game !== g) return;
-        r.bubbles.forEach(b => b.el.remove());
         beginRound(next);
       });
     }
@@ -5102,7 +5275,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
       if (reason === 'wrong') {   /* stop the bubbles and show which one it was */
         r.frozen = true;
         const ans = r.bubbles.find(b => b.bird === r.answer);
-        if (ans && ans.born && !ans.done) ans.el.classList.add('is-reveal');   /* not on screen: the end screen names it */
+        if (ans && ans.born && !ans.done) ans.revealAt = performance.now();   /* not on screen: the end screen names it */
       }
       later(reason === 'wrong' ? 1700 : 900, () => {
         lastGame = {level: g.level, popped: g.popped, defeat: g.defeat};
@@ -5185,6 +5358,7 @@ svg.dc-ic{display:block;width:1em;height:1em}
     });
     startBtn.addEventListener('click', startGame);
 
+    readTokens();
     paintStart();
     paintTop();
     return {
