@@ -494,9 +494,10 @@ textarea.field{height:80px}
 .unc.unc-pulse .unc-ic svg{animation:unc-pulse .42s cubic-bezier(.25,.8,.3,1)}
 @keyframes unc-pulse{35%{transform:scale(1.16)}65%{transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){.unc.unc-pulse .unc-ic svg{animation:none}}
-.unc.unc-out{height:0!important;opacity:0;transition:height .6s cubic-bezier(.25,.8,.3,1),opacity .4s}
-.ss-list li.promoted{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;animation:unc-promote-h 1.02s cubic-bezier(.25,.8,.3,1) both}
-.ss-list li.promoted>.ss-row{flex:none}
+.unc.unc-leave{animation:row-out .45s cubic-bezier(.5,0,.75,0) both}   
+@keyframes row-out{to{opacity:0;transform:translateY(29px) scale(.776)}}
+.unc.unc-out{height:0!important;opacity:0;transition:height .4s cubic-bezier(.25,.8,.3,1)}   
+.ss-list li.promoted{position:relative;z-index:2;animation:unc-promote-h 1.02s cubic-bezier(.25,.8,.3,1) both}   
 .ss-list li.promoted .ss-row::before{animation:unc-hl 4.06s cubic-bezier(.25,.8,.3,1) both,unc-zoom 1.02s cubic-bezier(.25,.8,.3,1) both}
 .ss-list li.promoted .ss-main{animation:fade-in 1.02s cubic-bezier(.25,.8,.3,1) both,unc-zoom 1.02s cubic-bezier(.25,.8,.3,1) both}
 @keyframes unc-zoom{from{transform:scale(.92)}}
@@ -507,7 +508,7 @@ textarea.field{height:80px}
 @keyframes unc-promote-h{from{height:0}to{height:80px}}
 .ss-list>li+li{margin-top:1px}
 @keyframes unc-hl{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}
-@keyframes unc-lens-out{from{clip-path:inset(16.85px 20.43px 21.43px 17.85px round 10.86px);transform:translateY(var(--dy, 0px))}to{clip-path:inset(0 round 12px);transform:none}}   
+@keyframes unc-lens-out{from{clip-path:inset(16.85px 20.43px 21.43px 17.85px round 10.86px)}to{clip-path:inset(0 round 12px)}}   
 @media (prefers-reduced-motion:reduce){.unc-body,.unc-bg,.unc-ic{transition:none}.ss-list li.promoted,.ss-list li.promoted .ss-row::before,.ss-list li.promoted .ss-main,.ss-list li.promoted .bc-ph,.ss-list li.promoted .ss-bar i,.unc.unc-in{animation:none}}
 .phone:not([data-screen="sound-live"]) .sl-pill,.phone:not([data-screen="sound-live"]) .sl-again{display:none}
 .sl-pill,.sl-again{position:absolute;left:50%;z-index:13;display:flex;align-items:center;border-radius:70px;background:var(--ui-primary-id);color:var(--ui-focus-background);box-shadow:0 4px 10px rgba(0,0,0,.16);font-size:14px;line-height:21px;letter-spacing:.14px;white-space:nowrap;transform:translateX(-50%)}
@@ -2805,26 +2806,13 @@ svg.dc-ic{display:block;width:1em;height:1em}
       if (live.follow) followBottom();
       else if (offScreen(el) === 'below') showPill('Unconfirmed Bird');
     }
-    /* while a promoted card's slot opens above the drawer, the list stays pinned to the bottom (when it's following),
-       so the drawer holds still on screen and the card opens upward from it */
-    function holdBottom(ms) {
-      if (!live || !live.follow) return;
-      const sc = $('#slScroller'), end = performance.now() + ms;
-      const step = () => {
-        if (!live || !live.follow) return;
-        live.autoUntil = performance.now() + 200;
-        sc.scrollTop = followTop(sc);
-        if (performance.now() < end) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
     /* promote (Figma 31427:33290 → 33253 → 33326 → 34301):
        1. (.57s) the tile turns ID-blue with the bird showing inside the lens (the icon keeps its color),
           and the count drops
-       2. (1.02s) the bird's card opens up right above the drawer: its photo comes up out of the lens,
-          growing to the full 60px tile, while the ID highlight and its name, "Heard Twice" and bar fade in;
-          the tile goes back to the grey icon and the drawer holds still (the list above makes room); its
-          confidence bar then climbs from the drawer's low red to its new level
+       2. (1.02s) the bird's card comes in where the drawer is and the drawer slides down below it: the photo
+          opens out of the lens to the full 60px tile in place, while the ID highlight and its name, "Heard Twice"
+          and bar fade in; the tile goes back to the grey icon; the confidence bar then climbs from the drawer's
+          low red to its new level
        3. the highlight holds 2s, then fades */
     function promote() {
       if (!live) return;
@@ -2844,13 +2832,12 @@ svg.dc-ic{display:block;width:1em;height:1em}
           if (!live || !el.isConnected) return;
           el.classList.remove('promoting');
           setTimeout(() => $('.unc-lens', ic)?.remove(), 400);
-          /* the confirmed card goes in right above the drawer; its photo starts in the drawer's lens and rises into place */
+          /* the confirmed card goes in where the drawer is (the drawer slides down below it); its photo opens out of the lens in place */
           const card = addLiveSpecies(u.name, {cls: 'promoted', before: el, count: 2, conf: 0.45 + Math.random() * 0.3});
-          if (card) { card.style.setProperty('--dy', `${$('.ss-row', card).offsetHeight / 2}px`);   /* the card starts centred on the drawer's top edge */ holdBottom(1100); }
           /* its confidence bar climbs from the drawer's low red to its new level */
           if (card) card.style.setProperty('--bar-from', `${(u.conf * 100).toFixed(1)}%`);
           card && card.addEventListener('animationend', e => { if (e.animationName === 'unc-hl') card.classList.remove('promoted'); });
-          if (!el._items.length) later(1100, () => { if (!el.isConnected) return; el.style.height = `${el.offsetHeight}px`; void el.offsetHeight; el.classList.add('unc-out'); setTimeout(() => el.remove(), 700); });
+          if (!el._items.length) later(1100, () => { if (!el.isConnected) return; el.classList.remove('unc-in', 'unc-pulse'); el.classList.add('unc-leave'); setTimeout(() => { if (!el.isConnected) return; el.style.height = `${el.offsetHeight}px`; void el.offsetHeight; el.classList.add('unc-out'); setTimeout(() => el.remove(), 450); }, 450); });
         });
       };
       go();
